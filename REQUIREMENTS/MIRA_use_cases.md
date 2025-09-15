@@ -14,7 +14,7 @@
 
 **Full Review** \= Status of cases assigned by the oncologist after **Quick Review** in **MIRA** indicating the case requires thorough inspection in **OLR**.
 
-## **Use Case 1: Quick Review – Classify and Annotate Cases**
+## **UC-010: Quick Review – Classify and Annotate Cases**
 
 **Primary Actor:** Reviewer
 
@@ -81,7 +81,7 @@
 
 * Audit log records user actions and timestamps.
 
-## **Use Case 2: Quick Review – Classify Without Annotation**
+## **UC-020: Quick Review – Classify Without Annotation**
 
 **Primary Actor:** Reviewer
 
@@ -133,7 +133,7 @@
 
 ---
 
-## **Use Case 3: Automated Slide Show Preparation (System Use Case)**
+## **UC-030: Automated Slide Show Preparation (System Use Case)**
 
 **Primary Actor:** MIRA System (automated background process)
 
