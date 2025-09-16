@@ -2,8 +2,8 @@
 
 ## **IGRT Image Review Triage Agent**
 
-**Document Version:** 1.0  
-**Date:** August 12, 2025  
+**Document Version:** 1.0
+**Date:** August 12, 2025
 **Project:** IGRT Image Review Triage Agent
 
 ---
@@ -36,7 +36,7 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 3. **Slide Show playback** presents cases in order of complexity (highest shift magnitude first)
 4. **Reviewer assessment** during Slide Show:
    - **No intervention** → Default classification: "**Full Review**" (fault-tolerant, proceeds to Stage 3)
-   - **Up Arrow pressed** → Manual classification: "**Acceptable**" (proceeds to Stage 4)  
+   - **Up Arrow pressed** → Manual classification: "**Acceptable**" (proceeds to Stage 4)
    - **Down Arrow pressed** → Manual classification: "**Full Review**" (proceeds to Stage 3)
    - **Escape key** → Opens Patient Navigation Dialog for session control and undo options
 5. **System records** reviewer decision and proceeds to next case
@@ -46,7 +46,7 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 2. **Radiation Oncologist performs** detailed examination using specialized OIS tools
 3. **Final approval** completed in OIS with full documentation and audit trail
 
-#### **Stage 4: Batch Approval Process**  
+#### **Stage 4: Batch Approval Process**
 1. **Acceptable cases** are compiled into configurable NxM gallery layouts
 2. **Radiation Oncologist reviews** gallery showing representative images with overlaid patient ID, treatment site, and shift magnitudes
 3. **Single signature** approves entire batch, meeting billing compliance requirements
@@ -54,7 +54,7 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 
 #### **Decision Points Summary**
 - **90% Threshold**: Automatic borderline between Acceptable and Quick Review
-- **Slide Show Review**: Human decision point for Quick Review cases  
+- **Slide Show Review**: Human decision point for Quick Review cases
 - **Default Behavior**: Fault-tolerant default to Full Review ensures patient safety
 - **Final Approval**: All cases ultimately reviewed and approved by Radiation Oncologist
 
@@ -97,12 +97,12 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 **Playback Control:**
 - **Spacebar:** Pause/resume playback toggle
 - **Right Arrow:** Speed up playback (10% per press)
-- **Left Arrow:** Slow down playback (10% per press)  
+- **Left Arrow:** Slow down playback (10% per press)
 - **Multiple Left Arrow or Long Press (>2s):** Reverse to start
 
-**Frame Navigation (when paused):**
-- **Right Arrow:** Next frame
-- **Left Arrow:** Previous frame
+**Manual Video Advance (when paused):**
+- **Right Arrow:** Next second
+- **Left Arrow:** Previous second
 
 **Classification (any time during playback):**
 - **Up Arrow:** Mark "Acceptable" → Batch Approval
@@ -277,30 +277,47 @@ For treatments categorized as "Quick Review" cases, the system shall create inte
 * **REQ-300:** The system shall implement comprehensive keyboard controls:
 
   **Playback Control:**
-  * Space bar: pause/resume playback toggle
+  * Space bar: pause video when playing, resume video when paused (only if no alphanumeric key was pressed)
   * Right arrow: speed up playback (10% increase per press)
   * Left arrow: slow down playback (10% decrease per press)
-  * Multiple Left arrows or Long press Left arrow (>2s): reverse playback to start
+  * Multiple Left arrows or Long press Left arrow (>2s): return to the start
 
-  **Frame Navigation (when paused):**
-  * Space bar: pause playback first
-  * Right arrow: next frame (when paused)
-  * Left arrow: previous frame (when paused)
+  **Manual Video Advance (when paused):**
+  * Right arrow: next second (when paused)
+  * Left arrow: previous second (when paused)
+  * Space bar: resume playback (only if no alphanumeric key was pressed since last pause)
 
   **Classification Actions:**
-  * Up arrow: classify as "Acceptable" and move to batch approval queue
-  * Down arrow: classify as "Full Review" and move to OIS queue (ends Slide Show for current case)
+  * Up arrow: initiate "Acceptable" classification - pause playback and show confirmation dialog
+  * Down arrow: initiate "Full Review" classification - pause playback and show confirmation dialog
+  * Confirmation: press same arrow again or Enter to confirm, opposite arrow to cancel and resume playback
 
   **Annotation System:**
-  * Space bar: pause playback
-  * Any key (except Space): begin annotation mode
-  * Ctrl+Enter: save annotation and enter 'resume ready' state
-  * Space bar: resume playback after annotation
+  * Space bar: pause video when playing, resume video when paused (only if no alphanumeric key was pressed since last pause)
+  * Any alphanumeric key (a-z, 0-9): pause video and begin annotation mode immediately with that key pre-filled (single character, no duplication)
+  * Space bar during annotation: treated as text input (space character), does not resume playback
+  * Arrow keys during pause: navigation only (not annotation mode), space bar after arrow keys will resume playback
+  * Ctrl+Enter (Windows) / CMD-Enter (Mac): save annotation with captured video timestamp and automatically resume playback
+  * Annotation timestamp capture: timestamp is captured at the moment annotation mode begins and remains fixed throughout the annotation process
+  * Annotation persistence: annotations saved per video and persist across sessions
+  * Annotation panel positioning: panel positioned BELOW the video player window with top edge touching bottom of video player
+  * Annotation display: permanent panel always visible below video player, new annotation input at top, existing annotations listed below sorted by video timestamp
+  * Annotation styling: translucent background for text visibility, bold timestamps, normal weight text, smaller font for annotation content
+  * Annotation interaction: click existing annotation to jump to its timestamp (panel stays open)
+  * Annotation editing: pen and trash icons right-justified at end of each annotation line
+  * Timeline indicators: visual tick marks on progress bar show annotation timestamps
+  * Annotation layout: maximum 3 visible annotations with scrollbar for additional entries
 
   **Session Control:**
   * Escape key: open Patient Navigation Dialog with options to restart current patient, jump to previous patients, undo classifications, or exit Slide Show mode
 
 * **REQ-310:** The system shall provide visual feedback for all user interactions
+
+* **REQ-315:** The system shall implement a two-step confirmation process for classification actions:
+  * **REQ-315.1:** First press of Up arrow: pause playback and display "Acceptable. Press up-arrow again or enter to confirm. Press down-arrow to cancel and resume playback."
+  * **REQ-315.2:** First press of Down arrow: pause playback and display "Full Review. Press down-arrow again or enter to confirm. Press up-arrow to cancel and resume playback."
+  * **REQ-315.3:** Confirmation dialog styling: classification text ("Acceptable" / "Full Review") displayed prominently, confirmation instructions in smaller, more subtle font within the same notification window
+  * **REQ-315.4:** Confirmation actions: same arrow key or Enter key confirms classification, opposite arrow key cancels and resumes playback
 
 * **REQ-320:** The system shall sort Quick Review cases by complexity (shift magnitude) in descending order
 
