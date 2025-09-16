@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="mira">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRA Slide Show Viewer</title>
+    <meta name="description" content="MIRA Image Review Triage Agent - Slide Show Viewer for Quick Review Cases">
+
+    <!-- Favicon would go here in production -->
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Video.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.8.0/video-js.css">
+
+    <!-- AngularJS will be loaded via webpack -->
+
+    <!-- Application styles will be injected by webpack -->
+</head>
+<body>
+    <!-- Main application container -->
+    <div id="app">
+        <!-- Loading screen -->
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-content">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <h2>Loading MIRA Slide Show Viewer</h2>
+                <p>Initializing video player and case data...</p>
+            </div>
+        </div>
+
+        <!-- Main controller -->
+        <div ng-controller="MainController as main">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-content">
+                    <div class="logo-section">
+                        <h1><i class="fas fa-film"></i> MIRA Slide Show Viewer</h1>
+                        <span class="subtitle">Image Review Triage Agent</span>
+                    </div>
+
+                    <div class="user-info" ng-if="main.currentUser">
+                        <span class="welcome">Welcome, {{main.currentUser.name}}</span>
+                        <span class="role">{{main.currentUser.role}}</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main content area -->
+            <main class="main-content">
+                <!-- Case queue overview (when not in slideshow mode) -->
+                <!-- Patient Task List Sidebar Style -->
+                <div ng-if="main.isHomePage() && !main.completedSession" class="patient-task-sidebar" ng-show="main.isReady">
+                    <!-- Sidebar Header -->
+                    <div class="sidebar-header">
+                        <div class="sidebar-title">
+                            <i class="fas fa-user"></i>
+                            <span>My Task List</span>
+                        </div>
+                        <div class="sidebar-controls">
+                            <i class="fas fa-users"></i>
+                            <i class="fas fa-chevron-left"></i>
+                        </div>
+                    </div>
+
+
+                    <!-- Patient Task List -->
+                    <div class="patient-task-list">
+                        <div class="patient-task-item"
+                             ng-repeat="task in main.patientTasks track by task.id"
+                             ng-class="{'selected': task.selected}"
+                             ng-click="main.selectTask(task)">
+
+                            <!-- Task Icon -->
+                            <div class="task-icon">
+                                <i class="fas" ng-class="task.taskIcon"></i>
+                                <div class="ba-badge">BA</div>
+                            </div>
+
+                            <!-- Task Details -->
+                            <div class="task-details">
+                                <div class="task-date">{{task.captureDate}}</div>
+                                <div class="task-name">{{task.taskName}}</div>
+                                <div class="patient-name">{{task.patientName}}</div>
+                            </div>
+
+                            <!-- Status Badge -->
+                            <div class="status-badge" ng-class="task.statusClass">
+                                {{task.statusLetter}}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="sidebar-actions">
+                <button class="btn btn-primary btn-small"
+                        ng-click="main.startSlideshowReview()"
+                        ng-disabled="main.patientTasks.length === 0 || main.isLoading">
+                    <i class="fas fa-play"></i>
+                    Start
+                </button>
+
+                        <button class="btn btn-secondary"
+                                ng-click="main.refreshCases()"
+                                ng-disabled="main.isLoading">
+                            <i class="fas fa-refresh" ng-class="{'fa-spin': main.isLoading}"></i>
+                            Refresh
+                        </button>
+                    </div>
+
+                    <!-- No tasks message -->
+                    <div ng-if="main.patientTasks.length === 0 && !main.isLoading" class="no-tasks">
+                        <div class="no-tasks-content">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>No Tasks Available</h3>
+                            <p>All tasks have been completed or there are no new tasks requiring review.</p>
+                        </div>
+                    </div>
+                </div>
+
+        <!-- Slideshow viewer -->
+        <slideshow-viewer ng-if="main.isSlideshowPage()"
+                         cases="main.quickReviewCases"
+                         on-classification="main.onCaseClassification(case, classification, index)"
+                         on-annotation="main.onCaseAnnotation(case, annotation)"
+                         on-exit="main.onSlideshowExit(completedCases, totalCases)">
+        </slideshow-viewer>
+
+        <!-- Summary Page -->
+        <div ng-if="main.isSummaryPage()" class="summary-page" ng-show="main.isReady">
+            <!-- Summary Header -->
+            <div class="summary-header">
+                <div class="summary-title">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Review Session Complete</span>
+                </div>
+                <div class="summary-stats">
+                    <span class="completion-rate">{{main.completedSession.completionRate | number:0}}% Complete</span>
+                </div>
+            </div>
+
+            <!-- Task List with Assigned States -->
+            <div class="summary-task-list">
+                <div class="summary-task-item"
+                     ng-repeat="task in main.patientTasks track by task.id">
+
+                    <!-- Task Icon -->
+                    <div class="task-icon">
+                        <i class="fas" ng-class="task.taskIcon"></i>
+                        <div class="ba-badge">BA</div>
+                    </div>
+
+                    <!-- Task Details -->
+                    <div class="task-details">
+                        <div class="task-date">{{task.captureDate}}</div>
+                        <div class="task-name">{{task.taskName}}</div>
+                        <div class="patient-name">{{task.patientName}}</div>
+                    </div>
+
+                    <!-- Status Badge -->
+                    <div class="status-badge" ng-class="task.statusClass">
+                        {{task.statusLetter}}
+                    </div>
+
+                    <!-- Status Text -->
+                    <div class="status-text" ng-class="task.statusClass">
+                        {{task.status}}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Actions -->
+            <div class="summary-actions">
+                <button class="btn btn-primary btn-large"
+                        ng-click="main.resetSession()">
+                    <i class="fas fa-redo"></i>
+                    Start New Review Session
+                </button>
+
+                <button class="btn btn-secondary"
+                        ng-click="main.returnToQueue()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Queue
+                </button>
+            </div>
+        </div>
+
+                <!-- Session completion summary -->
+                <div ng-if="main.completedSession" class="session-summary">
+                    <div class="summary-header">
+                        <i class="fas fa-trophy"></i>
+                        <h2>Review Session Complete</h2>
+                    </div>
+
+                    <div class="summary-stats">
+                        <div class="summary-row">
+                            <div class="summary-item">
+                                <span class="summary-number">{{main.completedSession.completedCases.length}}</span>
+                                <span class="summary-label">Cases Reviewed</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-number">{{main.completedSession.summary.acceptableCount}}</span>
+                                <span class="summary-label">Acceptable</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-number">{{main.completedSession.summary.fullReviewCount}}</span>
+                                <span class="summary-label">Full Review</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-number">{{main.completedSession.summary.averageReviewTime | number:1}}s</span>
+                                <span class="summary-label">Avg Review Time</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="completion-rate">
+                        <span class="rate-label">Completion Rate:</span>
+                        <div class="rate-bar">
+                            <div class="rate-fill"
+                                 ng-style="{'width': main.completedSession.completionRate + '%'}"></div>
+                        </div>
+                        <span class="rate-percentage">{{main.completedSession.completionRate | number:1}}%</span>
+                    </div>
+
+                    <div class="summary-actions">
+                        <button class="btn btn-primary" ng-click="main.returnToQueue()">
+                            <i class="fas fa-arrow-left"></i>
+                            Return to Queue
+                        </button>
+
+                        <button class="btn btn-secondary" ng-click="main.exportSession()">
+                            <i class="fas fa-download"></i>
+                            Export Session Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading overlay -->
+                <div ng-if="main.isLoading" class="loading-overlay">
+                    <div class="loading-content">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>{{main.loadingMessage}}</span>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                <div class="footer-content">
+                    <span class="app-version">MIRA v1.0.0</span>
+                    <span class="copyright">© 2025 MIRA Development Team</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Error boundary -->
+    <div id="error-boundary" ng-if="main.hasError" class="error-boundary">
+        <div class="error-content">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h2>Application Error</h2>
+            <p>{{main.errorMessage}}</p>
+            <button class="btn btn-primary" ng-click="main.reloadApplication()">
+                <i class="fas fa-refresh"></i>
+                Reload Application
+            </button>
+        </div>
+    </div>
+
+    <!-- Application scripts will be injected by webpack -->
+</body>
+</html>

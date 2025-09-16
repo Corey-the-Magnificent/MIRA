@@ -1,0 +1,73 @@
+{
+  "name": "mira-slideshow-viewer",
+  "version": "1.0.0",
+  "description": "MIRA Image Review Triage Agent - Slide Show Viewer Component",
+  "main": "development/frontend/components/slideshow-viewer.js",
+  "scripts": {
+    "dev": "webpack serve --mode development --config webpack.dev.js",
+    "build": "webpack --mode production --config webpack.prod.js",
+    "build:dev": "webpack --mode development --config webpack.dev.js",
+    "test": "karma start karma.conf.js",
+    "test:watch": "karma start karma.conf.js --auto-watch --no-single-run",
+    "sass": "sass development/frontend/styles:dist/css --watch",
+    "sass:build": "sass development/frontend/styles:dist/css --style compressed",
+    "serve": "http-server dist -p 8080 -c-1",
+    "start": "npm run build:dev && npm run serve",
+    "lint": "eslint development/frontend/**/*.js",
+    "prestart": "npm run sass:build"
+  },
+  "keywords": [
+    "medical",
+    "radiology",
+    "IGRT",
+    "slideshow",
+    "video-player",
+    "angularjs"
+  ],
+  "author": "MIRA Development Team",
+  "license": "MIT",
+  "dependencies": {
+    "angular": "^1.6.1",
+    "moment": "^2.15.1",
+    "video.js": "^8.8.0",
+    "videojs-seek-buttons": "^3.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.4",
+    "@babel/preset-env": "^7.28.3",
+    "angular-mocks": "^1.6.1",
+    "babel-loader": "^10.0.0",
+    "clean-webpack-plugin": "^4.0.0",
+    "copy-webpack-plugin": "^11.0.0",
+    "css-loader": "^6.8.1",
+    "eslint": "^8.53.0",
+    "eslint-config-angular": "^0.5.0",
+    "file-loader": "^6.2.0",
+    "html-loader": "^5.1.0",
+    "html-webpack-plugin": "^5.5.3",
+    "http-server": "^14.1.1",
+    "jasmine-core": "^5.1.1",
+    "karma": "^6.4.2",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-jasmine": "^5.1.0",
+    "karma-webpack": "^5.0.0",
+    "playwright": "^1.55.0",
+    "sass": "^1.69.5",
+    "sass-loader": "^13.3.2",
+    "style-loader": "^3.3.3",
+    "url-loader": "^4.1.1",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^4.15.1"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "ie >= 11"
+  ]
+}
