@@ -298,11 +298,17 @@ For treatments categorized as "Quick Review" cases, the system shall create inte
   * **REQ-296.3:** Optional subtle animation or fade effect during countdown
   * **REQ-296.4:** Background dimming or overlay to focus attention on the countdown
 
-* **REQ-297:** The system shall allow the reviewer to skip the countdown by pressing any classification key (Up/Down arrow) or Space bar to immediately start playback
+* **REQ-297:** The system shall allow the reviewer to skip the countdown by pressing ANY key to immediately start playback
+  * **REQ-297.1:** All keyboard inputs during countdown shall only skip the countdown and shall NOT trigger any other actions (classifications, annotations, navigation, etc.)
+  * **REQ-297.2:** The countdown timer component shall use event capture phase to intercept keys before other handlers
+  * **REQ-297.3:** No video playback actions shall be possible while countdown is visible
 
 * **REQ-298:** The countdown timer shall be configurable in system settings with a default of 3 seconds and adjustable range of 1-5 seconds
 
-* **REQ-299:** During countdown, the system shall preload the next patient's video to ensure smooth transition and immediate playback when countdown completes
+* **REQ-299:** The system shall delay video loading until AFTER countdown completes or is skipped
+  * **REQ-299.1:** Video source shall NOT be loaded during countdown to prevent premature playback
+  * **REQ-299.2:** Video player shall remain inactive during countdown phase
+  * **REQ-299.3:** Video loading and playback shall begin only after countdown timer is dismissed
 
 * **REQ-299.1:** The countdown timer with patient name display shall be implemented as a reusable component that can be:
   * **REQ-299.1.1:** Used at session start, between patients, and in other contexts requiring timed transitions
@@ -462,7 +468,10 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 #### **4.1.1 Task List Interface**
 
-* **REQ-571:** The system shall implement a purple-themed task list sidebar consistent with Medlever's visual design language
+* **REQ-571:** The system shall implement a purple-themed task list sidebar consistent with Medlever's visual design language with compressed headers for maximum video focus
+  * **REQ-571.1:** Main header shall display "Quick Review - Image Review Triage Agent"
+  * **REQ-571.2:** Welcome message shall show "Welcome Dr. Zankowski, Radiation Oncologist"
+  * **REQ-571.3:** Video header shall display minimal text "(Case X of Y)" instead of verbose descriptions
 
 * **REQ-572:** The task list shall appear on the first page (login/dashboard) and last page (session completion) of the MIRA application
 
@@ -575,7 +584,23 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 * **REQ-770:** The system shall implement fail-safe mechanisms defaulting to Full Review queue
 
-* **REQ-780:** The system shall not prevent manual override of automated triage decisions
+* **REQ-780:** The system shall auto-classify videos as "Full Review" when playback ends without user decision
+  * **REQ-780.1:** Display a 2-second notification that the case will be auto-classified
+  * **REQ-780.2:** Allow user to intervene during the 2-second window
+  * **REQ-780.3:** Automatically progress to next patient after auto-classification
+
+* **REQ-781:** The system shall display visual speed change indicators
+  * **REQ-781.1:** Show permanent speed indicator in the control bar
+  * **REQ-781.2:** Apply rainbow pulse animation when speed changes
+  * **REQ-781.3:** No popup or transient notifications for speed changes
+
+* **REQ-782:** The system shall track and display session review metrics
+  * **REQ-782.1:** Track total review time from session start to completion
+  * **REQ-782.2:** Count cases classified as "Acceptable" vs "Full Review"
+  * **REQ-782.3:** Display summary statistics on session completion page
+  * **REQ-782.4:** Show "Review Time" as total session duration in seconds
+
+* **REQ-783:** The system shall not prevent manual override of automated triage decisions
 
 * **REQ-790:** The system shall maintain comprehensive audit logs of all automated and manual decisions
 

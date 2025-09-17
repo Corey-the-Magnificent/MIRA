@@ -43,6 +43,226 @@ window.angular = angular;
     // Create main application with ng dependency
     var app = angular.module('mira', ['ng']);
 
+    // Add countdown timer component
+    app.component('countdownTimer', {
+        template: `
+            <div class="countdown-overlay" ng-if="$ctrl.isVisible">
+                <div class="countdown-container">
+                    <div class="countdown-number" ng-class="{'countdown-animate': $ctrl.animate}">
+                        {{ $ctrl.currentCount }}
+                    </div>
+                    <div class="patient-info" ng-if="$ctrl.patientName">
+                        <div class="patient-label">Next Patient</div>
+                        <div class="patient-name">{{ $ctrl.patientName }}</div>
+                        <div class="patient-anatomy" ng-if="$ctrl.anatomy">
+                            {{ $ctrl.anatomy }}
+                        </div>
+                    </div>
+                    <div class="countdown-hint">
+                        Press any key to skip
+                    </div>
+                </div>
+            </div>
+        `,
+        controller: CountdownController,
+        controllerAs: '$ctrl',
+        scope: {}, // Create isolated scope
+        bindings: {
+            duration: '<',        // Countdown duration in seconds (default: 3)
+            patientName: '<',     // Patient name to display
+            anatomy: '<',         // Treatment site/anatomy
+            onComplete: '&',      // Callback when countdown completes
+            onSkip: '&',         // Callback when countdown is skipped
+            autoStart: '<'        // Start automatically on init (default: true)
+        }
+    });
+
+    CountdownController.$inject = ['$scope', '$timeout', '$document'];
+
+    function CountdownController($scope, $timeout, $document) {
+        var vm = this;
+        var countdownTimer = null;
+        var keyHandler = null;
+
+        // Component state
+        vm.isVisible = false;
+        vm.currentCount = 3;
+        vm.animate = false;
+
+        // Lifecycle hooks
+        vm.$onInit = init;
+        vm.$onDestroy = cleanup;
+        vm.$onChanges = onChanges;
+
+        // Public methods
+        vm.start = start;
+        vm.stop = stop;
+        vm.reset = reset;
+
+        function init() {
+            // Set default duration if not provided
+            vm.duration = vm.duration || 3;
+
+            // Validate duration range (1-5 seconds)
+            if (vm.duration < 1) vm.duration = 1;
+            if (vm.duration > 5) vm.duration = 5;
+
+            console.log('Countdown Timer: Initializing with autoStart =', vm.autoStart);
+
+            // Listen for custom start-countdown events
+            $document.on('start-countdown', function(event) {
+                console.log('Countdown Timer: Received start-countdown event', event.detail);
+                if (event.detail && event.detail.patientName) {
+                    vm.patientName = event.detail.patientName;
+                }
+                start();
+            });
+
+            // Auto-start if explicitly enabled (default false for manual control)
+            if (vm.autoStart === true) {
+                $timeout(function() {
+                    // Only start if we have patient data
+                    if (vm.patientName && vm.patientName.trim() !== '') {
+                        console.log('Countdown Timer: Auto-starting with patient:', vm.patientName);
+                        start();
+                    } else {
+                        console.log('Countdown Timer: Waiting for patient data...');
+                        // Wait a bit longer for patient data to load
+                        $timeout(function() {
+                            if (vm.patientName && vm.patientName.trim() !== '') {
+                                console.log('Countdown Timer: Starting after delay with patient:', vm.patientName);
+                                start();
+                            } else {
+                                console.log('Countdown Timer: No patient data available, starting anyway');
+                                start();
+                            }
+                        }, 1000);
+                    }
+                }, 100);
+            }
+        }
+
+        function onChanges(changes) {
+            // Update patient info if changed
+            if (changes.patientName && !changes.patientName.isFirstChange()) {
+                // Patient changed, reset if needed
+                if (vm.isVisible) {
+                    reset();
+                    start();
+                }
+            }
+        }
+
+        function start() {
+            if (vm.isVisible) return; // Already running
+
+            console.log('Countdown Timer: Starting countdown for', vm.patientName || 'session');
+
+            vm.isVisible = true;
+            vm.currentCount = vm.duration;
+            vm.animate = false;
+
+            // Setup keyboard handler for skip
+            setupKeyHandler();
+
+            // Start countdown
+            runCountdown();
+        }
+
+        function runCountdown() {
+            if (vm.currentCount > 0) {
+                // Trigger animation
+                vm.animate = true;
+
+                // Schedule next count
+                countdownTimer = $timeout(function() {
+                    vm.currentCount--;
+                    vm.animate = false;
+
+                    if (vm.currentCount > 0) {
+                        $timeout(function() {
+                            runCountdown();
+                        }, 50); // Small delay for animation reset
+                    } else {
+                        // Countdown complete
+                        complete();
+                    }
+                }, 950); // Slightly less than 1 second for smooth animation
+            }
+        }
+
+        function stop() {
+            if (countdownTimer) {
+                $timeout.cancel(countdownTimer);
+                countdownTimer = null;
+            }
+
+            vm.isVisible = false;
+            vm.animate = false;
+            removeKeyHandler();
+        }
+
+        function reset() {
+            stop();
+            vm.currentCount = vm.duration;
+        }
+
+        function complete() {
+            console.log('Countdown Timer: Countdown complete');
+            stop();
+
+            // Trigger completion callback
+            if (vm.onComplete) {
+                console.log('Countdown Timer: Calling onComplete callback');
+                $timeout(function() {
+                    vm.onComplete();
+                });
+            } else {
+                console.error('Countdown Timer: onComplete callback not found!');
+            }
+        }
+
+        function skip() {
+            console.log('Countdown Timer: Skipped by user');
+            stop();
+
+            // Trigger skip callback
+            if (vm.onSkip) {
+                console.log('Countdown Timer: Calling onSkip callback');
+                $timeout(function() {
+                    vm.onSkip();
+                });
+            } else {
+                console.error('Countdown Timer: onSkip callback not found!');
+            }
+        }
+
+        function setupKeyHandler() {
+            keyHandler = function(event) {
+                // Skip on any key press when countdown is visible
+                if (vm.isVisible) {
+                    event.preventDefault();
+                    event.stopPropagation(); // Stop the event from bubbling to slideshow handler
+                    skip();
+                }
+            };
+
+            $document.on('keydown', keyHandler);
+        }
+
+        function removeKeyHandler() {
+            if (keyHandler) {
+                $document.off('keydown', keyHandler);
+                keyHandler = null;
+            }
+        }
+
+        function cleanup() {
+            stop();
+            removeKeyHandler();
+        }
+    }
+
     // Main controller
     app.controller('MainController', ['$scope', '$timeout', '$http', '$location', function($scope, $timeout, $http, $location) {
         var vm = this;
@@ -55,13 +275,18 @@ window.angular = angular;
         vm.quickReviewCases = [];
         vm.completedSession = null;
 
+        // Session timing tracking
+        vm.sessionStartTime = null;
+
         // Routing functions
         vm.isHomePage = function() {
             return $location.path() === '/' || $location.path() === '';
         };
 
         vm.isSlideshowPage = function() {
-            return $location.path() === '/slideshow';
+            var isSlideshow = $location.path() === '/slideshow';
+            console.log('isSlideshowPage check - path:', $location.path(), 'isSlideshow:', isSlideshow);
+            return isSlideshow;
         };
 
         vm.isSummaryPage = function() {
@@ -118,6 +343,9 @@ window.angular = angular;
                         treatmentSite: 'Brain',
                         treatmentDate: '2025-09-14',
                         shiftMagnitude: 0.92,
+                        shiftX: 0.45,
+                        shiftY: 0.35,
+                        shiftZ: 0.62,
                         videoPath: 'videos/slideshow/27.08.2025_03.50.58_REC.mp4',
                         shiftVectors: [
                             { x: 45, y: 35, direction: 'right', magnitude: 0.8 }
@@ -132,6 +360,9 @@ window.angular = angular;
                         treatmentSite: 'Thoracic',
                         treatmentDate: '2025-09-14',
                         shiftMagnitude: 1.15,
+                        shiftX: 0.30,
+                        shiftY: 0.70,
+                        shiftZ: 0.85,
                         videoPath: 'videos/slideshow/28.08.2025_01.27.22_REC.mp4',
                         shiftVectors: [
                             { x: 30, y: 70, direction: 'down', magnitude: 1.1 }
@@ -146,6 +377,9 @@ window.angular = angular;
                         treatmentSite: 'Pelvic',
                         treatmentDate: '2025-09-14',
                         shiftMagnitude: 0.88,
+                        shiftX: 0.25,
+                        shiftY: 0.15,
+                        shiftZ: 0.82,
                         videoPath: 'videos/slideshow/29.08.2025_05.17.16_REC.mp4',
                         reviewDuration: 8,
                         priority: 'normal'
@@ -214,8 +448,16 @@ window.angular = angular;
         }
 
         function startSlideshowReview() {
-            console.log('Starting slideshow review...');
+            console.log('=== Starting slideshow review ===');
+            console.log('Current path before navigation:', $location.path());
+
+            // Track session start time when starting the slideshow
+            vm.sessionStartTime = new Date();
+            console.log('Session start time tracked in main controller:', vm.sessionStartTime);
+
             $location.path('/slideshow');
+            console.log('Current path after navigation:', $location.path());
+            console.log('Is slideshow page?', vm.isSlideshowPage());
         }
 
         function refreshCases() {
@@ -244,6 +486,13 @@ window.angular = angular;
             console.log('Total cases:', totalCases);
             console.log('Session classifications:', vm.sessionClassifications);
 
+            // Track session end time (use current time)
+            var sessionEndTime = new Date();
+
+            // Calculate summary statistics
+            var acceptableCount = 0;
+            var fullReviewCount = 0;
+
             // Update patient task statuses based on classifications made during review
             if (vm.sessionClassifications) {
                 console.log('Updating patient task statuses...');
@@ -254,10 +503,12 @@ window.angular = angular;
                             task.status = 'Acceptable';
                             task.statusLetter = 'A';
                             task.statusClass = 'status-acceptable';
+                            acceptableCount++;
                         } else if (classification === 'Full Review') {
                             task.status = 'Full Review';
                             task.statusLetter = 'F';
                             task.statusClass = 'status-full-review';
+                            fullReviewCount++;
                         }
                         console.log('Updated task', task.id, 'status to', task.status);
                     }
@@ -269,12 +520,31 @@ window.angular = angular;
                 console.log('No session classifications found');
             }
 
+            // Calculate average review time
+            var totalReviewTime = 0;
+            if (vm.sessionStartTime && sessionEndTime) {
+                totalReviewTime = (sessionEndTime - vm.sessionStartTime) / 1000; // Convert to seconds
+                console.log('Total review time calculated:', totalReviewTime, 'seconds');
+            } else {
+                console.log('Missing timing data - sessionStartTime:', vm.sessionStartTime, 'sessionEndTime:', sessionEndTime);
+            }
+            var averageReviewTime = completedCases.length > 0 ? totalReviewTime / completedCases.length : 0;
+            console.log('Average review time:', averageReviewTime, 'seconds per case');
+
             $location.path('/summary');
             vm.completedSession = {
                 completedCases: completedCases,
                 totalCases: totalCases,
-                completionRate: (completedCases.length / totalCases) * 100
+                completionRate: (completedCases.length / totalCases) * 100,
+                summary: {
+                    acceptableCount: acceptableCount,
+                    fullReviewCount: fullReviewCount,
+                    averageReviewTime: averageReviewTime,
+                    totalReviewTime: totalReviewTime
+                }
             };
+
+            console.log('Session summary:', vm.completedSession.summary);
         }
 
         function returnToQueue() {
@@ -296,6 +566,7 @@ window.angular = angular;
             // Clear session data
             vm.completedSession = null;
             vm.sessionClassifications = {};
+            vm.sessionStartTime = null;
 
             // Navigate back to homepage
             $location.path('/');
@@ -328,19 +599,27 @@ window.angular = angular;
     app.component('slideshowViewer', {
         template: `
             <div class="slideshow-viewer">
+                <!-- Countdown Timer -->
+                <countdown-timer
+                    duration="3"
+                    patient-name="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().patientName : ''"
+                    anatomy="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().treatmentSite : ''"
+                    on-complete="$ctrl.onCountdownComplete()"
+                    on-skip="$ctrl.onCountdownSkip()"
+                    auto-start="false">
+                </countdown-timer>
+
                 <div class="case-header">
                     <div class="case-info">
-                        <h3>Quick Review - Case {{$ctrl.currentCaseIndex + 1}} of {{$ctrl.cases.length}}</h3>
+                        <h3>(Case {{$ctrl.currentCaseIndex + 1}} of {{$ctrl.cases.length}})</h3>
                         <div class="patient-info" ng-if="$ctrl.getCurrentCase()">
-                            <span class="patient-id">Patient: {{$ctrl.getCurrentCase().patientName}}</span>
-                            <span class="treatment-site">Site: {{$ctrl.getCurrentCase().treatmentSite}}</span>
-                            <span class="shift-magnitude">Shift: {{$ctrl.getCurrentCase().shiftMagnitude | number:2}}cm</span>
+                            <span class="patient-details">{{$ctrl.getCurrentCase().patientName}} ({{$ctrl.getCurrentCase().treatmentSite}})    Shift: ({{$ctrl.getCurrentCase().shiftX | number:2}}, {{$ctrl.getCurrentCase().shiftY | number:2}}, {{$ctrl.getCurrentCase().shiftZ | number:2}})</span>
                         </div>
                     </div>
                     <div class="controls-info">
-                        <div class="speed-indicator">Speed: {{$ctrl.playbackSpeed | number:1}}x</div>
                         <div class="status-indicator" ng-class="{'playing': $ctrl.isPlaying, 'paused': !$ctrl.isPlaying}">
-                            {{$ctrl.isPlaying ? 'Playing' : 'Paused'}}
+                            <span ng-if="$ctrl.isPlaying">Speed: {{$ctrl.playbackSpeed | number:1}}x</span>
+                            <span ng-if="!$ctrl.isPlaying">Paused</span>
                         </div>
                     </div>
                 </div>
@@ -525,6 +804,7 @@ window.angular = angular;
             vm.showNavigationModal = false;
             vm.annotationText = '';
             vm.annotations = [];
+            vm.countdownTimer = null; // Reference to countdown timer component
             vm.videoAnnotations = {}; // Store annotations per video
             vm.currentTime = 0;
             vm.duration = 0;
@@ -536,21 +816,30 @@ window.angular = angular;
             vm.annotationMode = false; // Track if currently in annotation mode
             vm.confirmationMode = false; // Track if currently in classification confirmation mode
             vm.pendingClassification = null; // Store the pending classification ('Acceptable' or 'Full Review')
+            vm.countdownActive = false; // Track if countdown timer is currently active
+            vm.pendingVideoCase = null; // Store the case to load after countdown
 
             // Patient tasks data for sidebar
             vm.patientTasks = [];
 
             vm.$onInit = function() {
-                if (!vm.cases || vm.cases.length === 0) return;
+                console.log('=== SlideshowViewer $onInit called ===');
+                console.log('Cases available:', vm.cases);
+
+                if (!vm.cases || vm.cases.length === 0) {
+                    console.error('No cases available for slideshow');
+                    return;
+                }
 
                 // Sort cases by shift magnitude (highest first)
                 vm.sortedCases = vm.cases.sort(function(a, b) {
                     return b.shiftMagnitude - a.shiftMagnitude;
                 });
 
-                console.log('Slideshow component initializing...');
+                console.log('Slideshow component initializing with', vm.sortedCases.length, 'cases...');
 
                 $timeout(function() {
+                    console.log('Timeout callback executing - initializing components...');
                     initializeVideoPlayer();
                     loadCurrentCase();
                     setupKeyboardHandlers();
@@ -565,10 +854,10 @@ window.angular = angular;
                 }
                 // Remove event listeners when component is destroyed
                 if (vm.handleKeyDown) {
-                    document.removeEventListener('keydown', vm.handleKeyDown, true);
+                    document.removeEventListener('keydown', vm.handleKeyDown, false);
                 }
                 if (vm.handleKeyUp) {
-                    document.removeEventListener('keyup', vm.handleKeyUp, true);
+                    document.removeEventListener('keyup', vm.handleKeyUp, false);
                 }
             };
 
@@ -626,7 +915,7 @@ window.angular = angular;
                 if (!vm.player) return;
                 console.log('Jumping to annotation at time:', annotation.videoTime);
                 vm.player.currentTime(annotation.videoTime);
-                showJumpFeedback('📍 ' + vm.formatTime(annotation.videoTime));
+                // Removed jump feedback - no visual popup needed
             };
 
             vm.editAnnotation = function(annotation) {
@@ -700,13 +989,20 @@ window.angular = angular;
             }
 
             function initializeVideoPlayer() {
+                console.log('=== Initializing Video Player ===');
                 var videoElement = document.getElementById('slideshow-video');
-                if (!videoElement) return;
+                console.log('Video element found:', videoElement);
 
+                if (!videoElement) {
+                    console.error('Video element not found! Available elements:', document.querySelectorAll('video'));
+                    return;
+                }
+
+                console.log('Creating Video.js player...');
                 vm.player = videojs(videoElement, {
                     controls: true,
                     autoplay: false,
-                    loop: true,
+                    loop: false, // Changed to false - we'll handle loop manually
                     playbackRates: [0.5, 1, 1.5, 2, 3, 4],
                     responsive: true,
                     fluid: true,
@@ -751,20 +1047,332 @@ window.angular = angular;
                     vm.progressPercent = vm.duration ? (vm.currentTime / vm.duration) * 100 : 0;
                     $scope.$apply();
                 });
+
+                // Handle video ended - auto-classify as Full Review
+                vm.player.on('ended', function() {
+                    console.log('Video ended without user decision - auto-classifying as Full Review');
+
+                    // Show notification that it will be classified as Full Review
+                    showAutoClassificationNotification();
+
+                    // Wait 2 seconds for user intervention
+                    vm.autoClassificationTimer = $timeout(function() {
+                        if (!vm.confirmationMode) { // Only auto-classify if user hasn't made a decision
+                            console.log('No user intervention - proceeding with Full Review classification');
+                            autoClassifyAsFullReview();
+                        }
+                    }, 2000);
+                });
             }
 
 
-            function loadCurrentCase() {
-                var currentCase = vm.getCurrentCase();
-                if (!currentCase || !vm.player) return;
+            // Countdown timer methods
+            vm.onCountdownComplete = function() {
+                console.log('Countdown complete - starting video playback');
+                vm.countdownActive = false;
+                // Small delay to ensure countdown is hidden before starting video
+                $timeout(function() {
+                    startVideoPlayback();
+                }, 100);
+            };
 
-                // Load the actual video source
+            vm.onCountdownSkip = function() {
+                console.log('Countdown skipped - starting video playback immediately');
+                vm.countdownActive = false;
+                // Small delay to ensure countdown is hidden before starting video
+                $timeout(function() {
+                    startVideoPlayback();
+                }, 100);
+            };
+
+
+            /**
+             * Unified function to orchestrate the complete video startup sequence
+             * This function handles: player initialization, video loading, countdown timer, and auto-play
+             * @param {Object} currentCase - The case object containing video path and patient info
+             */
+            function startVideoSequence(currentCase) {
+                console.log('=== Starting Video Sequence for:', currentCase.patientId, '===');
+
+                // Step 1: Ensure player is initialized
+                if (!vm.player) {
+                    console.log('Step 1: Initializing video player...');
+                    initializeVideoPlayer();
+
+                    // Wait for player to be ready
+                    $timeout(function() {
+                        if (vm.player) {
+                            console.log('Player initialized, proceeding to load video');
+                            loadVideoAndStartCountdown(currentCase);
+                        } else {
+                            console.error('Failed to initialize video player');
+                        }
+                    }, 500);
+                } else {
+                    console.log('Step 1: Player already initialized, proceeding to load video');
+                    loadVideoAndStartCountdown(currentCase);
+                }
+            }
+
+            /**
+             * Load video and start countdown timer
+             * @param {Object} currentCase - The case object containing video path and patient info
+             */
+            function loadVideoAndStartCountdown(currentCase) {
+                console.log('Step 2: Starting countdown first, video will load after...');
+
+                // Mark countdown as active immediately
+                vm.countdownActive = true;
+                console.log('Setting countdownActive to true, delaying video load');
+
+                // Store the current case for later video loading
+                vm.pendingVideoCase = currentCase;
+
+                // Start countdown WITHOUT loading video
+                // Video will be loaded only after countdown completes or is skipped
+                startCountdownTimer(currentCase);
+            }
+
+            /**
+             * Start the countdown timer for the current patient
+             * @param {Object} currentCase - The case object containing patient info
+             */
+            function startCountdownTimer(currentCase) {
+                console.log('Step 4: Starting countdown timer for', currentCase.patientName);
+                console.log('countdownActive is already:', vm.countdownActive);
+
+                // Try to start countdown with retry mechanism
+                tryStartCountdown(0, currentCase);
+            }
+
+            /**
+             * Skip the countdown and start video immediately
+             */
+            function skipCountdown() {
+                console.log('🔴 COUNTDOWN FIX: Manually skipping countdown from keyboard - countdownActive=', vm.countdownActive);
+
+                // Find and trigger skip on countdown component
+                var countdownElement = document.querySelector('countdown-timer');
+                if (countdownElement) {
+                    var scope = angular.element(countdownElement).isolateScope();
+                    if (scope && scope.$ctrl && scope.$ctrl.skip) {
+                        scope.$ctrl.skip();
+                        // The component will call onCountdownSkip through its binding
+                        return; // Don't call it again
+                    }
+                }
+
+                // Only use fallback if component not found
+                console.log('Countdown component not found, using fallback');
+                vm.onCountdownSkip();
+            }
+
+            function tryStartCountdown(attempt, currentCase) {
+                console.log('Attempt', attempt + 1, 'to start countdown timer');
+
+                // Try a different approach - dispatch a custom event
+                var countdownElement = document.querySelector('countdown-timer');
+                console.log('Countdown element found:', countdownElement);
+
+                if (countdownElement) {
+                    console.log('Dispatching start-countdown event...');
+                    var event = new CustomEvent('start-countdown', {
+                        detail: { patientName: currentCase.patientName }
+                    });
+                    countdownElement.dispatchEvent(event);
+
+                    // Also try the scope approach as backup
+                    var scope = angular.element(countdownElement).isolateScope();
+                    console.log('Countdown isolated scope found:', scope);
+
+                    if (scope) {
+                        console.log('Countdown controller found:', scope && scope.$ctrl);
+                        console.log('Countdown controller methods:', scope && scope.$ctrl ? Object.keys(scope.$ctrl) : 'No controller');
+                        console.log('Countdown start method found:', scope && scope.$ctrl && scope.$ctrl.start);
+
+                        if (scope && scope.$ctrl && scope.$ctrl.start) {
+                            console.log('Countdown timer started successfully via scope');
+                            scope.$ctrl.start();
+                            return; // Success!
+                        }
+                    }
+
+                    console.error('Countdown timer controller not available on attempt', attempt + 1);
+
+                    // Retry up to 3 times with increasing delays
+                    if (attempt < 2) {
+                        console.log('Retrying in', (attempt + 1) * 500, 'ms...');
+                        $timeout(function() {
+                            tryStartCountdown(attempt + 1, currentCase);
+                        }, (attempt + 1) * 500);
+                    } else {
+                        console.error('Failed to start countdown timer after 3 attempts');
+                    }
+                } else {
+                    console.error('Countdown timer element not found on attempt', attempt + 1);
+
+                    // Retry up to 3 times with increasing delays
+                    if (attempt < 2) {
+                        console.log('Retrying in', (attempt + 1) * 500, 'ms...');
+                        $timeout(function() {
+                            tryStartCountdown(attempt + 1, currentCase);
+                        }, (attempt + 1) * 500);
+                    } else {
+                        console.error('Failed to find countdown timer element after 3 attempts');
+                        console.log('Available elements:', document.querySelectorAll('*'));
+                    }
+                }
+            }
+
+            /**
+             * Start video playback (called by countdown timer callbacks)
+             */
+            function startVideoPlayback() {
+                console.log('Step 5: Loading and starting video playback...');
+
+                if (!vm.player) {
+                    console.error('Cannot start playback - player not initialized');
+                    return;
+                }
+
+                if (!vm.pendingVideoCase) {
+                    console.error('No pending video case to load');
+                    return;
+                }
+
+                // Track session start time on first video
+                if (!vm.sessionStartTime && vm.currentCaseIndex === 0) {
+                    vm.sessionStartTime = new Date();
+                    console.log('Session started at:', vm.sessionStartTime);
+                }
+
+                // NOW load the video source (after countdown is done)
+                console.log('Loading video source for:', vm.pendingVideoCase.patientId);
                 vm.player.src({
-                    src: currentCase.videoPath,
+                    src: vm.pendingVideoCase.videoPath,
                     type: 'video/mp4'
                 });
 
-                console.log('Loaded case:', currentCase.patientId, 'with video:', currentCase.videoPath);
+                // Clear the pending case
+                var currentCase = vm.pendingVideoCase;
+                vm.pendingVideoCase = null;
+
+                // Use Video.js ready event to ensure player is fully ready
+                vm.player.ready(function() {
+                    console.log('Video loaded and ready, starting playback');
+                    vm.player.play();
+                    vm.isPlaying = true;
+                    console.log('=== Video playback started successfully ===');
+                });
+            }
+
+            function loadCurrentCase() {
+                var currentCase = vm.getCurrentCase();
+                if (!currentCase) {
+                    console.error('No current case available');
+                    return;
+                }
+
+                console.log('Loading case:', currentCase.patientId, 'with video:', currentCase.videoPath);
+
+                // Clear any existing auto-classification timer
+                if (vm.autoClassificationTimer) {
+                    $timeout.cancel(vm.autoClassificationTimer);
+                    vm.autoClassificationTimer = null;
+                }
+
+                // Use the unified video sequence function
+                startVideoSequence(currentCase);
+            }
+
+            function showAutoClassificationNotification() {
+                var container = document.querySelector('.video-container');
+                if (!container) return;
+
+                // Remove any existing notification
+                var existingNotification = container.querySelector('.auto-classification-notification');
+                if (existingNotification) {
+                    existingNotification.remove();
+                }
+
+                var notification = document.createElement('div');
+                notification.className = 'auto-classification-notification';
+                notification.innerHTML =
+                    '<div class="notification-content">' +
+                        '<div class="notification-text">No decision made - will classify as <strong>Full Review</strong> in 2 seconds...</div>' +
+                        '<div class="notification-hint">Press <strong>Up Arrow</strong> for Acceptable or <strong>Space</strong> to continue reviewing</div>' +
+                    '</div>';
+
+                container.appendChild(notification);
+
+                // Remove notification after 2 seconds
+                $timeout(function() {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 2000);
+            }
+
+            function autoClassifyAsFullReview() {
+                var currentCase = vm.getCurrentCase();
+                if (!currentCase) return;
+
+                console.log('Auto-classifying case as Full Review:', currentCase.patientId);
+
+                // Mark as Full Review
+                currentCase.classification = 'Full Review';
+                currentCase.autoClassified = true;
+
+                // Call the parent's classification handler if available
+                if (vm.onClassification) {
+                    vm.onClassification({
+                        case: currentCase,
+                        classification: 'Full Review',
+                        index: vm.currentCaseIndex
+                    });
+                }
+
+                // Move to next case
+                moveToNextCase();
+            }
+
+            function moveToNextCase() {
+                console.log('Moving to next case...');
+
+                // Check if there are more cases
+                if (vm.currentCaseIndex < vm.sortedCases.length - 1) {
+                    vm.currentCaseIndex++;
+                    loadCurrentCase(); // This will trigger the countdown for the next patient
+                } else {
+                    console.log('All cases reviewed - exiting slideshow');
+                    exitSlideshow();
+                }
+            }
+
+            function exitSlideshow() {
+                console.log('Exiting slideshow...');
+
+                // Reset countdown flag
+                vm.countdownActive = false;
+
+                // Clean up any timers
+                if (vm.autoClassificationTimer) {
+                    $timeout.cancel(vm.autoClassificationTimer);
+                    vm.autoClassificationTimer = null;
+                }
+
+                // Stop the video
+                if (vm.player) {
+                    vm.player.pause();
+                }
+
+                // Call parent exit handler
+                if (vm.onExit) {
+                    vm.onExit({
+                        completedCases: vm.sortedCases.filter(function(c) { return c.classification; }),
+                        totalCases: vm.sortedCases.length
+                    });
+                }
             }
 
             function setupKeyboardHandlers() {
@@ -780,7 +1388,21 @@ window.angular = angular;
 
                 // Named function for keydown handler
                 function handleKeyDown(event) {
-                    console.log('Keydown event:', event.key, event.code, 'annotationMode:', vm.annotationMode, 'alphanumericKeyPressed:', vm.alphanumericKeyPressed);
+                    console.log('Keydown event:', event.key, event.code, 'annotationMode:', vm.annotationMode, 'countdownActive:', vm.countdownActive);
+
+                    // If countdown is active, any key should skip it and start video
+                    if (vm.countdownActive) {
+                        console.log('🔴 COUNTDOWN FIX: Key pressed during countdown:', event.key, '- skipping countdown');
+                        // Check if the countdown component already handled this
+                        if (event.defaultPrevented) {
+                            console.log('Countdown already handled this key event');
+                            return;
+                        }
+                        event.preventDefault();
+                        event.stopPropagation();
+                        skipCountdown();
+                        return; // Don't process any other key actions during countdown
+                    }
 
                     // Handle annotation mode differently
                     if (vm.annotationMode) {
@@ -929,9 +1551,10 @@ window.angular = angular;
                 vm.handleKeyDown = handleKeyDown;
                 vm.handleKeyUp = handleKeyUp;
 
-                // Add event listeners
-                document.addEventListener('keydown', handleKeyDown, true);
-                document.addEventListener('keyup', handleKeyUp, true);
+                // Add event listeners in BUBBLE phase (false), not capture phase
+                // This allows countdown timer to intercept keys first
+                document.addEventListener('keydown', handleKeyDown, false);
+                document.addEventListener('keyup', handleKeyUp, false);
 
                 console.log('Keyboard handlers attached');
 
@@ -1081,7 +1704,7 @@ window.angular = angular;
                 var newTime = currentTime + 1;
                 vm.player.currentTime(newTime);
                 console.log('Next second at:', newTime);
-                showJumpFeedback('+1s');
+                // Removed showJumpFeedback - no visual feedback needed
             }
 
             function previousSecond() {
@@ -1090,7 +1713,7 @@ window.angular = angular;
                 var newTime = Math.max(0, currentTime - 1);
                 vm.player.currentTime(newTime);
                 console.log('Previous second at:', newTime);
-                showJumpFeedback('-1s');
+                // Removed showJumpFeedback - no visual feedback needed
             }
 
             function jumpToBeginning() {
@@ -1100,7 +1723,8 @@ window.angular = angular;
                 vm.playbackSpeed = 1.0;
                 vm.player.playbackRate(vm.playbackSpeed);
                 console.log('Jumped to beginning and reset to normal speed');
-                showJumpFeedback('⏮️ Beginning (1.0x)');
+                // Show speed change effect on the permanent indicator
+                showSpeedFeedback();
             }
 
             function jumpToMaxSpeed() {
@@ -1138,35 +1762,27 @@ window.angular = angular;
                 }, 1500);
             }
 
-            function showSpeedFeedback(message) {
-                message = message || ('Speed: ' + vm.playbackSpeed.toFixed(1) + 'x');
+            function showSpeedFeedback() {
+                // Instead of showing a popup, add a creative pulse effect to the permanent speed indicator
+                var statusElement = document.querySelector('.status-indicator.playing');
+                if (!statusElement) return;
 
-                var container = document.querySelector('.video-container');
-                if (!container) return;
+                // Remove any existing animation class
+                statusElement.classList.remove('speed-change-effect');
 
-                var feedback = document.createElement('div');
-                feedback.className = 'speed-feedback';
-                feedback.textContent = message;
-                feedback.style.cssText = `
-                    position: absolute;
-                    top: 20px;
-                    right: 20px;
-                    background: rgba(74, 158, 255, 0.9);
-                    color: white;
-                    padding: 8px 16px;
-                    border-radius: 4px;
-                    z-index: 20;
-                    font-size: 14px;
-                    font-weight: bold;
-                `;
+                // Force reflow to restart animation
+                void statusElement.offsetWidth;
 
-                container.appendChild(feedback);
+                // Add the animation class
+                statusElement.classList.add('speed-change-effect');
 
+                // Update speed display to show it changed
+                $scope.$apply();
+
+                // Remove animation class after it completes
                 setTimeout(function() {
-                    if (feedback.parentNode) {
-                        feedback.parentNode.removeChild(feedback);
-                    }
-                }, 1000);
+                    statusElement.classList.remove('speed-change-effect');
+                }, 1500);
             }
 
             function showJumpFeedback(message) {
@@ -1264,7 +1880,7 @@ window.angular = angular;
                 var newTime = Math.max(0, currentTime - 10);
                 vm.player.currentTime(newTime);
                 console.log('Jumped backward 10s to:', newTime);
-                showJumpFeedback('‹‹ 10s');
+                // Removed jump feedback - no visual popup needed
             };
 
             vm.jumpForward = function() {
@@ -1274,7 +1890,7 @@ window.angular = angular;
                 var newTime = Math.min(duration || currentTime + 10, currentTime + 10);
                 vm.player.currentTime(newTime);
                 console.log('Jumped forward 10s to:', newTime);
-                showJumpFeedback('10s ››');
+                // Removed jump feedback - no visual popup needed
             };
 
             vm.togglePlayback = function() {
@@ -1468,6 +2084,13 @@ window.angular = angular;
                 var currentCase = vm.getCurrentCase();
                 if (!currentCase) return;
 
+                // Cancel auto-classification timer if it's running
+                if (vm.autoClassificationTimer) {
+                    $timeout.cancel(vm.autoClassificationTimer);
+                    vm.autoClassificationTimer = null;
+                    console.log('Cancelled auto-classification timer due to manual decision');
+                }
+
                 currentCase.classification = classification;
                 currentCase.classifiedAt = new Date();
 
@@ -1479,17 +2102,8 @@ window.angular = angular;
                     index: vm.currentCaseIndex
                 });
 
-                // Move to next case or exit
-                if (vm.currentCaseIndex < vm.sortedCases.length - 1) {
-                    vm.currentCaseIndex++;
-                    loadCurrentCase();
-                } else {
-                    // All cases completed
-                    vm.onExit({
-                        completedCases: vm.sortedCases.filter(function(c) { return c.classification; }),
-                        totalCases: vm.sortedCases.length
-                    });
-                }
+                // Move to next case using our unified function
+                moveToNextCase();
             }
 
             /**
@@ -1573,6 +2187,11 @@ window.angular = angular;
     angular.element(document).ready(function() {
         console.log('Bootstrapping Angular app...');
         try {
+            // Check if already bootstrapped
+            if (document.querySelector('[ng-app]') || angular.element(document).injector()) {
+                console.log('Angular app already bootstrapped, skipping...');
+                return;
+            }
             angular.bootstrap(document, ['mira']);
             console.log('Angular app bootstrapped successfully');
         } catch (error) {

@@ -44,6 +44,7 @@ yarn-error.log*
 
 # Test HTML files (keep the countdown timer test)
 test-*.html
+test-*.js
 !test-countdown-timer.html
 debug-*.js
 debug-*.html

@@ -142,6 +142,11 @@
             vm.isVisible = false;
             vm.animate = false;
             removeKeyHandler();
+
+            // Force a digest cycle to ensure the view updates immediately
+            if (!$scope.$$phase) {
+                $scope.$apply();
+            }
         }
 
         function reset() {
@@ -177,17 +182,23 @@
             keyHandler = function(event) {
                 // Skip on any key press
                 if (vm.isVisible) {
+                    console.log('Countdown timer intercepting key:', event.key);
                     event.preventDefault();
+                    event.stopPropagation();  // Stop event from bubbling to parent handlers
+                    event.stopImmediatePropagation();  // Stop other handlers on same element
                     skip();
+                    return false; // Extra insurance to stop event
                 }
             };
 
-            $document.on('keydown', keyHandler);
+            // Use native addEventListener with capture:true to intercept BEFORE other handlers
+            document.addEventListener('keydown', keyHandler, true);
         }
 
         function removeKeyHandler() {
             if (keyHandler) {
-                $document.off('keydown', keyHandler);
+                // Remove using the same method we added it
+                document.removeEventListener('keydown', keyHandler, true);
                 keyHandler = null;
             }
         }

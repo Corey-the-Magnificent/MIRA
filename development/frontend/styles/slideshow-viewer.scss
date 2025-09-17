@@ -9,67 +9,78 @@
     display: flex;
     flex-direction: column;
 
-    /* Case Header */
+    /* Case Header - Compressed */
     .case-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 20px;
+        padding: 10px 20px; // Reduced from 20px
         background: #2d2d2d;
-        border-bottom: 2px solid #4a9eff;
+        border-bottom: 1px solid #4a9eff; // Thinner border
 
         .case-info {
             h3 {
-                margin: 0 0 10px 0;
+                margin: 0 0 4px 0; // Reduced margin
                 color: #4a9eff;
-                font-size: 1.4em;
+                font-size: 1.1em; // Smaller font
+                font-weight: normal; // Less bold
             }
 
             .patient-info {
-                display: flex;
-                gap: 20px;
-                font-size: 1.1em;
+                margin: 0; // Removed margin
+                font-size: 0.95em; // Slightly smaller
 
-                .patient-id {
+                .patient-details {
                     color: #ffffff;
-                    font-weight: bold;
-                }
-
-                .treatment-site {
-                    color: #b8b8b8;
-                }
-
-                .shift-magnitude {
-                    color: #ff6b6b;
-                    font-weight: bold;
+                    font-weight: normal;
+                    line-height: 1.1; // Tighter line height
                 }
             }
         }
 
         .controls-info {
             display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 8px;
-
-            .speed-indicator {
-                color: #4a9eff;
-                font-weight: bold;
-            }
+            align-items: center; // Single line layout
 
             .status-indicator {
                 padding: 4px 12px;
                 border-radius: 4px;
                 font-size: 0.9em;
+                font-weight: bold;
 
                 &.playing {
-                    background: #28a745;
-                    color: white;
+                    background: transparent;
+                    color: #28a745; // Green for playing/speed
+                    border: 1px solid #28a745;
+                    position: relative;
+                    overflow: hidden;
+                    transition: all 0.3s ease;
+
+                    // Creative speed change effect - rainbow pulse with glow
+                    &.speed-change-effect {
+                        animation: speedChangeRainbow 1.5s ease-out;
+                        box-shadow: 0 0 20px rgba(40, 167, 69, 0.8);
+
+                        &::before {
+                            content: '';
+                            position: absolute;
+                            top: 50%;
+                            left: 50%;
+                            width: 200%;
+                            height: 200%;
+                            background: radial-gradient(circle,
+                                rgba(255, 255, 255, 0.3) 0%,
+                                transparent 70%);
+                            transform: translate(-50%, -50%);
+                            animation: rippleExpand 1s ease-out;
+                        }
+                    }
                 }
 
                 &.paused {
-                    background: #ffc107;
-                    color: #212529;
+                    background: transparent;
+                    color: #ffc107; // Yellow for paused
+                    border: 1px solid #ffc107;
                 }
             }
         }
@@ -1069,6 +1080,104 @@
             position: relative;
             width: auto;
             margin: 20px;
+        }
+    }
+
+    /* Auto-classification notification */
+    .auto-classification-notification {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 193, 7, 0.95); // Yellow warning background
+        border: 2px solid #ffc107;
+        border-radius: 8px;
+        padding: 20px 30px;
+        z-index: 100;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        animation: slideDown 0.3s ease-out;
+
+        .notification-content {
+            text-align: center;
+
+            .notification-text {
+                color: #212529;
+                font-size: 1.2em;
+                margin-bottom: 10px;
+
+                strong {
+                    color: #dc3545; // Red for Full Review
+                    font-weight: bold;
+                }
+            }
+
+            .notification-hint {
+                color: #495057;
+                font-size: 0.9em;
+
+                strong {
+                    color: #28a745; // Green for the acceptable option
+                    font-weight: bold;
+                }
+            }
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -60%);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    /* Speed change animations */
+    @keyframes speedChangeRainbow {
+        0% {
+            transform: scale(1);
+            border-color: #28a745;
+            color: #28a745;
+        }
+        20% {
+            transform: scale(1.15);
+            border-color: #4a9eff; // Blue
+            color: #4a9eff;
+            border-width: 2px;
+        }
+        40% {
+            transform: scale(1.1);
+            border-color: #9b59b6; // Purple
+            color: #9b59b6;
+        }
+        60% {
+            transform: scale(1.15);
+            border-color: #e74c3c; // Red
+            color: #e74c3c;
+        }
+        80% {
+            transform: scale(1.1);
+            border-color: #f39c12; // Orange
+            color: #f39c12;
+        }
+        100% {
+            transform: scale(1);
+            border-color: #28a745;
+            color: #28a745;
+            border-width: 1px;
+        }
+    }
+
+    @keyframes rippleExpand {
+        0% {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 1;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0;
         }
     }
 }

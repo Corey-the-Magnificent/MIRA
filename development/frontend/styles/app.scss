@@ -67,33 +67,30 @@ body {
     }
 }
 
-// Header
+// Header - Compressed for more video focus
 .app-header {
     background: var(--dark-color);
     border-bottom: 2px solid var(--primary-color);
-    padding: 1rem 2rem;
+    padding: 0.5rem 1.5rem; // Reduced padding
 
     .header-content {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        max-width: 1200px;
+        max-width: 1400px; // Slightly wider for better use of space
         margin: 0 auto;
 
         .logo-section {
             h1 {
                 margin: 0;
                 color: var(--primary-color);
-                font-size: 1.8rem;
+                font-size: 1.2rem; // Smaller font size
+                font-weight: 600;
 
                 i {
-                    margin-right: 0.5rem;
+                    margin-right: 0.4rem;
+                    font-size: 1.1rem; // Smaller icon
                 }
-            }
-
-            .subtitle {
-                color: var(--text-muted);
-                font-size: 0.9rem;
             }
         }
 
@@ -101,24 +98,20 @@ body {
             text-align: right;
 
             .welcome {
-                display: block;
-                font-weight: bold;
-                margin-bottom: 0.25rem;
-            }
-
-            .role {
-                color: var(--text-muted);
-                font-size: 0.9rem;
+                display: inline-block; // Changed to inline for single line
+                color: var(--text-light);
+                font-size: 0.9rem; // Smaller text
+                font-weight: normal;
             }
         }
     }
 }
 
-// Main content
+// Main content - Adjusted for compressed header
 .main-content {
-    min-height: calc(100vh - 140px);
-    padding: 2rem;
-    max-width: 1200px;
+    min-height: calc(100vh - 80px); // Reduced from 140px since header is smaller
+    padding: 1.5rem; // Slightly reduced padding
+    max-width: 1400px; // Wider to match header
     margin: 0 auto;
 }
 
@@ -543,6 +536,137 @@ body {
             padding: 0.8rem 1.5rem;
             font-size: 1.1em;
         }
+    }
+}
+
+// Countdown Timer Component Styles
+.countdown-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.countdown-container {
+    text-align: center;
+    padding: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    min-width: 400px;
+}
+
+/* Countdown number */
+.countdown-number {
+    font-size: 120px;
+    font-weight: bold;
+    color: #ffffff;
+    line-height: 1;
+    margin-bottom: 30px;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transform: scale(1);
+    transition: transform 0.3s ease-out;
+}
+
+.countdown-number.countdown-animate {
+    animation: pulseNumber 0.5s ease-out;
+}
+
+/* Patient information */
+.patient-info {
+    margin: 30px 0;
+    color: #ffffff;
+}
+
+.patient-label {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0.8;
+    margin-bottom: 10px;
+}
+
+.patient-name {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.patient-anatomy {
+    font-size: 20px;
+    opacity: 0.9;
+    font-style: italic;
+}
+
+/* Skip hint */
+.countdown-hint {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 30px;
+    animation: fadeInUp 0.5s ease-out 0.5s both;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 0.7;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseNumber {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .countdown-container {
+        padding: 40px;
+        min-width: 300px;
+    }
+
+    .countdown-number {
+        font-size: 80px;
+    }
+
+    .patient-name {
+        font-size: 24px;
+    }
+
+    .patient-anatomy {
+        font-size: 16px;
     }
 }
 

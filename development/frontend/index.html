@@ -38,13 +38,11 @@
             <header class="app-header">
                 <div class="header-content">
                     <div class="logo-section">
-                        <h1><i class="fas fa-film"></i> MIRA Slide Show Viewer</h1>
-                        <span class="subtitle">Image Review Triage Agent</span>
+                        <h1><i class="fas fa-radiation-alt"></i> Quick Review - Image Review Triage Agent</h1>
                     </div>
 
-                    <div class="user-info" ng-if="main.currentUser">
-                        <span class="welcome">Welcome, {{main.currentUser.name}}</span>
-                        <span class="role">{{main.currentUser.role}}</span>
+                    <div class="user-info">
+                        <span class="welcome">Welcome Dr. Zankowski, Radiation Oncologist</span>
                     </div>
                 </div>
             </header>
@@ -210,8 +208,8 @@
                                 <span class="summary-label">Full Review</span>
                             </div>
                             <div class="summary-item">
-                                <span class="summary-number">{{main.completedSession.summary.averageReviewTime | number:1}}s</span>
-                                <span class="summary-label">Avg Review Time</span>
+                                <span class="summary-number">{{main.completedSession.summary.totalReviewTime | number:1}}s</span>
+                                <span class="summary-label">Review Time</span>
                             </div>
                         </div>
                     </div>
