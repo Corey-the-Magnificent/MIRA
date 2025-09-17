@@ -90,6 +90,8 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 
 * **90% Threshold:** The borderline threshold used to determine case triage; cases with shift vectors at or below 90% of the action level threshold are automatically classified as "Acceptable," while cases above this threshold are classified as "Quick Review" and require Slide Show assessment by a reviewer
 
+* **Task List:** A purple-themed sidebar interface displaying user tasks with status indicators, appearing on the first and last pages of MIRA to maintain consistency with Medlever's visual design language
+
 ### **Keyboard Shortcuts Reference**
 
 **MIRA Slide Show employs a context-aware keyboard control system optimized for fast clinical workflow:**
@@ -274,6 +276,41 @@ For treatments categorized as "Quick Review" cases, the system shall create inte
 
 * **REQ-290:** The system should adapt playback speed based on oncologist behavioral patterns
 
+#### *3.5.3 Countdown Timer and Automatic Playback*
+
+* **REQ-291:** The system shall display a 3-second countdown timer (3, 2, 1) when initiating a Slide Show session before automatically starting the first patient's video playback
+
+* **REQ-292:** The system shall display the patient name prominently below the countdown timer during the countdown sequence to clearly identify which patient is about to be reviewed
+
+* **REQ-293:** The system shall display an inter-patient countdown timer (3, 2, 1) between each patient case in the review queue, with the next patient's name displayed below the countdown
+
+* **REQ-294:** The system shall automatically play all patient videos in succession without user intervention if no keyboard or mouse interactions occur (default continuous playback mode)
+
+* **REQ-295:** When a reviewer classifies a case (Acceptable or Full Review), the system shall:
+  * **REQ-295.1:** Immediately begin the countdown timer for the next patient upon classification confirmation
+  * **REQ-295.2:** Display the next patient's name during the countdown
+  * **REQ-295.3:** Automatically start the next patient's video playback when the countdown reaches zero
+  * **REQ-295.4:** Continue this pattern until all cases are reviewed or the reviewer exits the session
+
+* **REQ-296:** The countdown timer shall be visually prominent with:
+  * **REQ-296.1:** Large, centered numeric display (e.g., 72pt font)
+  * **REQ-296.2:** Patient name in clear, readable font below the countdown (e.g., 24pt font)
+  * **REQ-296.3:** Optional subtle animation or fade effect during countdown
+  * **REQ-296.4:** Background dimming or overlay to focus attention on the countdown
+
+* **REQ-297:** The system shall allow the reviewer to skip the countdown by pressing any classification key (Up/Down arrow) or Space bar to immediately start playback
+
+* **REQ-298:** The countdown timer shall be configurable in system settings with a default of 3 seconds and adjustable range of 1-5 seconds
+
+* **REQ-299:** During countdown, the system shall preload the next patient's video to ensure smooth transition and immediate playback when countdown completes
+
+* **REQ-299.1:** The countdown timer with patient name display shall be implemented as a reusable component that can be:
+  * **REQ-299.1.1:** Used at session start, between patients, and in other contexts requiring timed transitions
+  * **REQ-299.1.2:** Configured with custom countdown duration, patient information, and callback functions
+  * **REQ-299.1.3:** Styled consistently across all usage contexts while allowing minor customizations
+  * **REQ-299.1.4:** Tested independently as a standalone component
+  * **REQ-299.1.5:** Reused in future MIRA modules or other Medlever applications requiring similar functionality
+
 * **REQ-300:** The system shall implement comprehensive keyboard controls:
 
   **Playback Control:**
@@ -423,13 +460,74 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 * **REQ-570:** The system shall implement responsive design for various screen sizes and resolutions
 
+#### **4.1.1 Task List Interface**
+
+* **REQ-571:** The system shall implement a purple-themed task list sidebar consistent with Medlever's visual design language
+
+* **REQ-572:** The task list shall appear on the first page (login/dashboard) and last page (session completion) of the MIRA application
+
+* **REQ-573:** The task list shall display the following columns: Task, Type, Status, and Due Date
+
+* **REQ-574:** The task list shall use the Medlever purple color scheme (#6B5B95 primary, with appropriate gradient variations)
+
+* **REQ-575:** Each task item shall display appropriate status icons (checkmark for completed, in-progress indicator for active tasks)
+
+* **REQ-576:** The task list shall support the following task types: Review {anatomy} Session (e.g., Review Lung Session, Review Brain Session)
+
+* **REQ-577:** The task list shall display provider names (e.g., SHANNON FLEMING, COREY GARDNER, FELIPE BOWEN) associated with each task
+
+* **REQ-578:** The task list header shall display "My Task List" with appropriate user context
+
+* **REQ-579:** The task list shall maintain consistent styling with existing Medlever UI components including fonts, spacing, and visual hierarchy
+
+#### **4.1.2 Data Propagation and Task List Integration**
+
+* **REQ-580:** Each task in the task list (accessed via #!) shall correspond to a specific patient case with associated video in the Slide Show review
+
+* **REQ-581:** The system shall propagate patient information from the task list to the Slide Show, including:
+  - Patient Name
+  - Treatment Site/Anatomy (e.g., Brain, Lung, Thoracic)
+  - Due Date
+
+* **REQ-582:** The Slide Show viewer shall display the patient name and anatomy from the originating task list entry throughout the review process
+
+* **REQ-583:** The system shall maintain data consistency as patient information flows from task list → Slide Show → summary page
+
+#### **4.1.3 Summary Page Interface**
+
+* **REQ-584:** The summary page (accessed via #!/summary) shall maintain visual consistency with the task list, using the same Medlever purple theme and layout structure
+
+* **REQ-585:** The summary page shall display the same columns as the task list (Task, Type, Status, Due Date) but with status values reflecting actual user classifications:
+  - Original "Quick Review" status replaced with "Acceptable" or "Full Review" based on user decision
+  - Visual indicators updated to show completed review (green checkmark) or pending Full Review (warning icon)
+
+* **REQ-586:** The summary page shall include:
+  - Session completion statistics (total reviewed, acceptable count, full review count)
+  - Average review time per case
+  - Count of annotated cases
+  - Export functionality for session report
+
+* **REQ-587:** Each row in the summary page shall display:
+  - Patient name carried over from task list
+  - Treatment site/anatomy from original task
+  - Final classification status (Acceptable/Full Review)
+  - Review duration for that specific case
+  - Annotation indicator if notes were added
+
+* **REQ-588:** The summary page shall maintain the same purple gradient header with "Review Session Summary" title
+
+* **REQ-589:** The summary page shall provide navigation options to:
+  - Return to task list/queue
+  - Export session data as CSV
+  - Start new review session
+
 ### **4.2 Hardware Interfaces**
 
-* **REQ-580:** The system shall interface with existing treatment delivery systems
+* **REQ-590:** The system shall interface with existing treatment delivery systems
 
-* **REQ-590:** The system shall support standard network protocols for data exchange
+* **REQ-591:** The system shall support standard network protocols for data exchange
 
-* **REQ-600:** The system shall support keyboard input for Slide Show navigation controls
+* **REQ-592:** The system shall support keyboard input for Slide Show navigation controls
 
 ### **4.3 Software Interfaces**
 
@@ -582,6 +680,8 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 * **Three-Tier Triage:** Classification system using "Acceptable (within 90% of acceptable limits)," "Quick Review (greater than 90% of acceptable limits)," and "Full Review (RO explicitly requests Full Review in the OIS)"
 
 * **Slide Show Review:** Interactive Slide Show playback system for rapid case assessment with keyboard controls
+
+* **Task List:** A purple-themed sidebar interface component displaying pending tasks, consistent with Medlever's visual design, appearing on the first and last pages of the application
 
 ### **8.2 References**
 
