@@ -3,6 +3,9 @@
 // Import slideshow viewer styles
 @use 'slideshow-viewer';
 
+// Import countdown timer styles
+@import './countdown-timer.css';
+
 // Global variables
 :root {
     --primary-color: #4a9eff;

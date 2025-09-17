@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="countdownTestApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRA Countdown Timer Test</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="development/frontend/styles/countdown-timer.css">
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: #6B5B95;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .test-cases {
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .test-case {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .test-case:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .test-case h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .test-case p {
+            margin: 0;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+    </style>
+
+    <!-- AngularJS -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.1/angular.min.js"></script>
+</head>
+<body ng-controller="TestController as vm">
+    <div class="test-container">
+        <h1>MIRA Countdown Timer Component Test</h1>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="duration">Duration (seconds)</label>
+                <select id="duration" ng-model="vm.config.duration">
+                    <option value="1">1 second</option>
+                    <option value="2">2 seconds</option>
+                    <option value="3">3 seconds (default)</option>
+                    <option value="4">4 seconds</option>
+                    <option value="5">5 seconds</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="patientName">Patient Name</label>
+                <input id="patientName" type="text" ng-model="vm.config.patientName" placeholder="e.g., John Smith">
+            </div>
+
+            <div class="control-group">
+                <label for="anatomy">Treatment Site/Anatomy</label>
+                <input id="anatomy" type="text" ng-model="vm.config.anatomy" placeholder="e.g., Brain, Lung, Thoracic">
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button ng-click="vm.startCountdown()" ng-disabled="vm.isRunning">
+                Start Countdown
+            </button>
+            <button ng-click="vm.simulateSessionStart()">
+                Simulate Session Start
+            </button>
+            <button ng-click="vm.simulatePatientTransition()">
+                Simulate Patient Transition
+            </button>
+        </div>
+
+        <div class="status">
+            <div ng-if="!vm.status">Ready to test countdown timer</div>
+            <div ng-if="vm.status">{{ vm.status }}</div>
+        </div>
+
+        <div class="test-cases">
+            <h2>Quick Test Scenarios</h2>
+
+            <div class="test-case" ng-click="vm.testScenario1()">
+                <h3>Scenario 1: Session Start</h3>
+                <p>3-second countdown without patient info</p>
+            </div>
+
+            <div class="test-case" ng-click="vm.testScenario2()">
+                <h3>Scenario 2: Patient Transition</h3>
+                <p>Shannon Fleming - Brain treatment</p>
+            </div>
+
+            <div class="test-case" ng-click="vm.testScenario3()">
+                <h3>Scenario 3: Quick Review Queue</h3>
+                <p>Multiple patients in sequence</p>
+            </div>
+
+            <div class="test-case" ng-click="vm.testScenario4()">
+                <h3>Scenario 4: Fast Mode</h3>
+                <p>1-second countdown for quick testing</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Countdown Timer Component -->
+    <countdown-timer
+        duration="vm.countdownDuration"
+        patient-name="vm.currentPatientName"
+        anatomy="vm.currentAnatomy"
+        on-complete="vm.onCountdownComplete()"
+        on-skip="vm.onCountdownSkip()"
+        auto-start="false">
+    </countdown-timer>
+
+    <!-- Scripts -->
+    <script src="development/frontend/components/countdown-timer.js"></script>
+
+    <script>
+        angular.module('countdownTestApp', ['mira.components'])
+            .controller('TestController', ['$scope', '$timeout', function($scope, $timeout) {
+                var vm = this;
+
+                // Configuration
+                vm.config = {
+                    duration: 3,
+                    patientName: 'Test Patient',
+                    anatomy: 'Brain'
+                };
+
+                // State
+                vm.isRunning = false;
+                vm.status = '';
+                vm.countdownDuration = 3;
+                vm.currentPatientName = '';
+                vm.currentAnatomy = '';
+
+                // Timer component reference
+                var timerComponent = null;
+
+                // Get timer component after view renders
+                $timeout(function() {
+                    var timerElements = document.getElementsByTagName('countdown-timer');
+                    if (timerElements.length > 0) {
+                        timerComponent = angular.element(timerElements[0]).controller('countdownTimer');
+                    }
+                }, 100);
+
+                // Methods
+                vm.startCountdown = function() {
+                    if (vm.isRunning) return;
+
+                    vm.isRunning = true;
+                    vm.status = 'Countdown started...';
+
+                    // Set configuration
+                    vm.countdownDuration = parseInt(vm.config.duration);
+                    vm.currentPatientName = vm.config.patientName;
+                    vm.currentAnatomy = vm.config.anatomy;
+
+                    // Start timer
+                    $timeout(function() {
+                        if (timerComponent) {
+                            timerComponent.reset();
+                            timerComponent.start();
+                        }
+                    }, 100);
+                };
+
+                vm.simulateSessionStart = function() {
+                    vm.config.duration = 3;
+                    vm.config.patientName = '';
+                    vm.config.anatomy = '';
+                    vm.status = 'Starting new session...';
+                    vm.startCountdown();
+                };
+
+                vm.simulatePatientTransition = function() {
+                    vm.config.duration = 3;
+                    vm.config.patientName = 'Next Patient';
+                    vm.config.anatomy = 'Treatment Site';
+                    vm.status = 'Transitioning to next patient...';
+                    vm.startCountdown();
+                };
+
+                vm.onCountdownComplete = function() {
+                    vm.isRunning = false;
+                    vm.status = 'Countdown completed! Video would start playing now.';
+                    console.log('Countdown complete callback triggered');
+                };
+
+                vm.onCountdownSkip = function() {
+                    vm.isRunning = false;
+                    vm.status = 'Countdown skipped by user. Video would start immediately.';
+                    console.log('Countdown skip callback triggered');
+                };
+
+                // Test scenarios
+                vm.testScenario1 = function() {
+                    vm.config.duration = 3;
+                    vm.config.patientName = '';
+                    vm.config.anatomy = '';
+                    vm.startCountdown();
+                };
+
+                vm.testScenario2 = function() {
+                    vm.config.duration = 3;
+                    vm.config.patientName = 'Shannon Fleming';
+                    vm.config.anatomy = 'Brain';
+                    vm.startCountdown();
+                };
+
+                vm.testScenario3 = function() {
+                    var patients = [
+                        { name: 'Shannon Fleming', anatomy: 'Brain' },
+                        { name: 'Corey Gardner', anatomy: 'Thoracic' },
+                        { name: 'Felipe Bowen', anatomy: 'Lung' }
+                    ];
+
+                    var index = 0;
+
+                    function nextPatient() {
+                        if (index < patients.length) {
+                            vm.config.duration = 3;
+                            vm.config.patientName = patients[index].name;
+                            vm.config.anatomy = patients[index].anatomy;
+                            vm.status = 'Patient ' + (index + 1) + ' of ' + patients.length;
+                            vm.startCountdown();
+                            index++;
+
+                            // Schedule next patient
+                            $timeout(function() {
+                                if (!vm.isRunning && index < patients.length) {
+                                    nextPatient();
+                                }
+                            }, 5000);
+                        } else {
+                            vm.status = 'All patients reviewed!';
+                        }
+                    }
+
+                    nextPatient();
+                };
+
+                vm.testScenario4 = function() {
+                    vm.config.duration = 1;
+                    vm.config.patientName = 'Quick Test';
+                    vm.config.anatomy = 'Fast Mode';
+                    vm.startCountdown();
+                };
+            }]);
+    </script>
+</body>
+</html>
