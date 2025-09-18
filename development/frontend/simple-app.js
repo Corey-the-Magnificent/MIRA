@@ -342,7 +342,6 @@ window.angular = angular;
                         patientName: 'SHANNON FLEMING',
                         treatmentSite: 'Brain',
                         treatmentDate: '2025-09-14',
-                        shiftMagnitude: 0.92,
                         shiftX: 0.45,
                         shiftY: 0.35,
                         shiftZ: 0.62,
@@ -359,7 +358,6 @@ window.angular = angular;
                         patientName: 'COREY GARDNER',
                         treatmentSite: 'Thoracic',
                         treatmentDate: '2025-09-14',
-                        shiftMagnitude: 1.15,
                         shiftX: 0.30,
                         shiftY: 0.70,
                         shiftZ: 0.85,
@@ -376,7 +374,6 @@ window.angular = angular;
                         patientName: 'FELIPE BOWEN',
                         treatmentSite: 'Pelvic',
                         treatmentDate: '2025-09-14',
-                        shiftMagnitude: 0.88,
                         shiftX: 0.25,
                         shiftY: 0.15,
                         shiftZ: 0.82,
@@ -385,6 +382,17 @@ window.angular = angular;
                         priority: 'normal'
                     }
                 ];
+
+                // Calculate shift magnitude for each case using formula: S = sqrt(x² + y² + z²)
+                vm.quickReviewCases.forEach(function(c) {
+                    c.shiftMagnitude = Math.sqrt(
+                        Math.pow(c.shiftX, 2) +
+                        Math.pow(c.shiftY, 2) +
+                        Math.pow(c.shiftZ, 2)
+                    );
+                    console.log('Case ' + c.patientName + ' shift magnitude: ' + c.shiftMagnitude.toFixed(2) + 'cm' +
+                        ' (from shifts: x=' + c.shiftX + ', y=' + c.shiftY + ', z=' + c.shiftZ + ')');
+                });
 
                 // Patient tasks data for sidebar - preserve existing status changes
                 var defaultPatientTasks = [
@@ -580,6 +588,14 @@ window.angular = angular;
 
         function getHighPriorityCases() {
             return vm.quickReviewCases.filter(function(c) {
+                // Calculate magnitude if not already present
+                if (!c.shiftMagnitude && c.shiftX !== undefined) {
+                    c.shiftMagnitude = Math.sqrt(
+                        Math.pow(c.shiftX, 2) +
+                        Math.pow(c.shiftY, 2) +
+                        Math.pow(c.shiftZ, 2)
+                    );
+                }
                 return c.priority === 'high' || c.shiftMagnitude > 1.0;
             });
         }
@@ -598,18 +614,152 @@ window.angular = angular;
     // Simple slideshow component
     app.component('slideshowViewer', {
         template: `
-            <div class="slideshow-viewer">
-                <!-- Countdown Timer -->
-                <countdown-timer
-                    duration="3"
-                    patient-name="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().patientName : ''"
-                    anatomy="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().treatmentSite : ''"
-                    on-complete="$ctrl.onCountdownComplete()"
-                    on-skip="$ctrl.onCountdownSkip()"
-                    auto-start="false">
-                </countdown-timer>
+            <div class="slideshow-viewer-wrapper">
+                <!-- Patient Task List (Left Sidebar) -->
+                <div class="patient-tasklist">
+                    <div class="tasklist-header">
+                        <div class="header-left">
+                            <i class="fas fa-user"></i>
+                            <span>My Review Tasks</span>
+                        </div>
+                        <div class="header-right">
+                            <i class="fas fa-bookmark"></i>
+                        </div>
+                    </div>
 
-                <div class="case-header">
+                    <div class="tasklist-body">
+                        <div class="task-row"
+                             ng-repeat="case in $ctrl.sortedCases track by case.caseId"
+                             ng-class="{
+                                 'active': $ctrl.currentCaseIndex === $index,
+                                 'completed': case.classification
+                             }">
+
+                            <div class="task-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+
+                            <div class="task-content">
+                                <div class="task-date">{{case.treatmentDate | date:'MM/dd/yyyy'}}</div>
+                                <div class="task-title">Review {{case.treatmentSite}}</div>
+                                <div class="task-patient">{{case.patientName | uppercase}}</div>
+                            </div>
+
+                            <div class="task-status">
+                                <span ng-if="!case.classification" class="status-qr">QR</span>
+                                <span ng-if="case.classification === 'Acceptable'" class="status-a">A</span>
+                                <span ng-if="case.classification === 'Full Review'" class="status-fr">FR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Return to Queue Button at Bottom -->
+                    <div class="sidebar-bottom-button" ng-if="$ctrl.showBottomButton">
+                        <button class="btn btn-secondary" ng-click="$ctrl.resetDemo()">
+                            Return to Queue
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Viewer Area -->
+                <div class="slideshow-viewer">
+                    <!-- Countdown Timer -->
+                    <countdown-timer
+                        duration="3"
+                        patient-name="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().patientName : ''"
+                        anatomy="$ctrl.getCurrentCase() ? $ctrl.getCurrentCase().treatmentSite : ''"
+                        on-complete="$ctrl.onCountdownComplete()"
+                        on-skip="$ctrl.onCountdownSkip()"
+                        auto-start="false">
+                    </countdown-timer>
+
+                    <!-- Session Complete Overlay -->
+                    <div class="session-complete-overlay" ng-if="$ctrl.showCompletionSummary">
+                        <div class="session-complete-container">
+                            <div class="trophy-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <h2 class="completion-title">Review Session Complete</h2>
+
+                            <div class="completion-stats">
+                                <div class="stat-row">
+                                    <div class="stat-item">
+                                        <span class="stat-number">{{$ctrl.completionData.completedCount}}</span>
+                                        <span class="stat-label">Cases Reviewed</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-number">{{$ctrl.completionData.acceptableCount}}</span>
+                                        <span class="stat-label">Acceptable</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-number">{{$ctrl.completionData.fullReviewCount}}</span>
+                                        <span class="stat-label">Full Review</span>
+                                    </div>
+                                </div>
+
+                                <div class="completion-rate-container">
+                                    <span class="rate-label">Completion Rate</span>
+                                    <div class="rate-bar">
+                                        <div class="rate-fill" ng-style="{'width': $ctrl.completionData.completionRate + '%'}"></div>
+                                    </div>
+                                    <span class="rate-text">{{$ctrl.completionData.completionRate | number:0}}%</span>
+                                </div>
+
+                                <div class="time-stats">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Total Review Time: {{$ctrl.completionData.totalTime | number:1}}s</span>
+                                </div>
+                            </div>
+
+                            <div class="completion-actions">
+                                <button class="btn btn-primary" ng-click="$ctrl.hasAcceptableCases() ? $ctrl.approveAcceptableSessions() : $ctrl.returnToQueue()">
+                                    <span ng-if="!$ctrl.hasAcceptableCases()">Return to Queue</span>
+                                    <span ng-if="$ctrl.hasAcceptableCases()">Approve all 'Acceptable' sessions</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Approval Dialog -->
+                    <div class="approval-dialog-overlay" ng-if="$ctrl.showApprovalDialog">
+                        <div class="approval-dialog-container">
+                            <h2 class="approval-title">Approve Acceptable Sessions</h2>
+
+                            <div class="approval-patient-list">
+                                <h3>Patients to Approve:</h3>
+                                <div class="approval-patient-item" ng-repeat="case in $ctrl.getAcceptableCases()">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span class="patient-info">
+                                        {{case.patientName}} - {{case.treatmentSite}} ({{case.shiftMagnitude | number:2}}cm)
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="approval-auth-section">
+                                <div class="auth-user">
+                                    User: radonc@medlever.com
+                                </div>
+                                <div class="auth-password">
+                                    <label>Enter Password:</label>
+                                    <input type="password"
+                                           ng-model="$ctrl.password"
+                                           placeholder="Enter password"
+                                           ng-keyup="$event.keyCode === 13 && $ctrl.confirmApproval()">
+                                </div>
+                            </div>
+
+                            <div class="approval-actions">
+                                <button class="btn btn-primary" ng-click="$ctrl.confirmApproval()">
+                                    Approve
+                                </button>
+                                <button class="btn btn-secondary" ng-click="$ctrl.cancelApproval()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="case-header">
                     <div class="case-info">
                         <h3>(Case {{$ctrl.currentCaseIndex + 1}} of {{$ctrl.cases.length}})</h3>
                         <div class="patient-info" ng-if="$ctrl.getCurrentCase()">
@@ -785,7 +935,9 @@ window.angular = angular;
                         </ul>
                     </div>
                 </div>
-            </div>
+                </div> <!-- End slideshow-viewer -->
+
+            </div> <!-- End slideshow-viewer-wrapper -->
         `,
         bindings: {
             cases: '<',
@@ -818,6 +970,13 @@ window.angular = angular;
             vm.pendingClassification = null; // Store the pending classification ('Acceptable' or 'Full Review')
             vm.countdownActive = false; // Track if countdown timer is currently active
             vm.pendingVideoCase = null; // Store the case to load after countdown
+            vm.showCompletionSummary = false; // Track if showing completion summary
+            vm.completionData = null; // Store completion data
+            vm.sessionStartTime = Date.now(); // Track session start time
+            vm.showApprovalDialog = false; // Track if showing approval dialog
+            vm.password = ''; // Store password input
+            vm.approvedCases = []; // Store cases to be approved
+            vm.showBottomButton = false; // Show return button at bottom of sidebar
 
             // Patient tasks data for sidebar
             vm.patientTasks = [];
@@ -1350,7 +1509,7 @@ window.angular = angular;
             }
 
             function exitSlideshow() {
-                console.log('Exiting slideshow...');
+                console.log('Showing completion summary...');
 
                 // Reset countdown flag
                 vm.countdownActive = false;
@@ -1366,13 +1525,105 @@ window.angular = angular;
                     vm.player.pause();
                 }
 
-                // Call parent exit handler
-                if (vm.onExit) {
-                    vm.onExit({
-                        completedCases: vm.sortedCases.filter(function(c) { return c.classification; }),
-                        totalCases: vm.sortedCases.length
-                    });
+                // Calculate completion statistics
+                var completedCases = vm.sortedCases.filter(function(c) { return c.classification; });
+                var acceptableCount = completedCases.filter(function(c) { return c.classification === 'Acceptable'; }).length;
+                var fullReviewCount = completedCases.filter(function(c) { return c.classification === 'Full Review'; }).length;
+
+                // Calculate total review time
+                var totalTime = 0;
+                if (vm.sessionStartTime) {
+                    totalTime = (Date.now() - vm.sessionStartTime) / 1000;
                 }
+
+                // Show completion overlay
+                vm.showCompletionSummary = true;
+                vm.completionData = {
+                    completedCount: completedCases.length,
+                    totalCount: vm.sortedCases.length,
+                    acceptableCount: acceptableCount,
+                    fullReviewCount: fullReviewCount,
+                    completionRate: (completedCases.length / vm.sortedCases.length) * 100,
+                    totalTime: totalTime
+                };
+
+                console.log('Completion data:', vm.completionData);
+            }
+
+            vm.hasAcceptableCases = function() {
+                return vm.sortedCases.some(function(c) {
+                    return c.classification === 'Acceptable';
+                });
+            };
+
+            vm.getAcceptableCases = function() {
+                return vm.sortedCases.filter(function(c) {
+                    return c.classification === 'Acceptable';
+                });
+            };
+
+            vm.approveAcceptableSessions = function() {
+                console.log('Opening approval dialog');
+                vm.showApprovalDialog = true;
+                vm.password = '';
+
+                // Focus password field after dialog opens
+                $timeout(function() {
+                    var passwordInput = document.querySelector('.auth-password input');
+                    if (passwordInput) {
+                        passwordInput.focus();
+                    }
+                }, 100);
+            };
+
+            vm.confirmApproval = function() {
+                console.log('Processing approval');
+
+                // Simulate approval process
+                if (vm.password) {
+                    // Remove approved cases from list
+                    vm.sortedCases = vm.sortedCases.filter(function(c) {
+                        return c.classification !== 'Acceptable';
+                    });
+
+                    // Update current case index if needed
+                    if (vm.currentCaseIndex >= vm.sortedCases.length && vm.sortedCases.length > 0) {
+                        vm.currentCaseIndex = 0;
+                    }
+
+                    // Close dialogs
+                    vm.showApprovalDialog = false;
+                    vm.showCompletionSummary = false;
+                    vm.password = '';
+
+                    // Show bottom button in sidebar
+                    vm.showBottomButton = true;
+
+                    console.log('Approval complete - removed Acceptable cases');
+                }
+            };
+
+            vm.cancelApproval = function() {
+                console.log('Cancelling approval');
+                vm.showApprovalDialog = false;
+                vm.password = '';
+            };
+
+            vm.returnToQueue = function() {
+                console.log('Returning to queue from completion overlay');
+
+                // Hide overlay
+                vm.showCompletionSummary = false;
+
+                // Navigate back to home
+                window.location.href = '/#!/';
+            };
+
+            vm.resetDemo = function() {
+                console.log('Resetting demo - returning to home');
+
+                // Navigate back to home
+                window.location.href = '/#!/';
             }
 
             function setupKeyboardHandlers() {
@@ -1834,6 +2085,18 @@ window.angular = angular;
             // Navigation modal methods
             vm.closeNavigationModal = function() {
                 vm.showNavigationModal = false;
+            };
+
+            vm.openNavigationModal = function() {
+                vm.showNavigationModal = true;
+            };
+
+            // Sidebar helper methods
+            vm.getCompletedCount = function() {
+                if (!vm.sortedCases) return 0;
+                return vm.sortedCases.filter(function(c) {
+                    return c.classification;
+                }).length;
             };
 
             vm.restartCurrentCase = function() {

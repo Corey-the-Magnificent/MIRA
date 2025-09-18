@@ -90,7 +90,7 @@ The MIRA system processes all patient treatment cases through a comprehensive th
 
 * **90% Threshold:** The borderline threshold used to determine case triage; cases with shift vectors at or below 90% of the action level threshold are automatically classified as "Acceptable," while cases above this threshold are classified as "Quick Review" and require Slide Show assessment by a reviewer
 
-* **Task List:** A purple-themed sidebar interface displaying user tasks with status indicators, appearing on the first and last pages of MIRA to maintain consistency with Medlever's visual design language
+* **Review Tasks:** A purple-themed sidebar interface displaying user review tasks with status indicators, appearing on the first and last pages of MIRA to maintain consistency with Medlever's visual design language
 
 ### **Keyboard Shortcuts Reference**
 
@@ -370,13 +370,60 @@ For treatments categorized as "Quick Review" cases, the system shall create inte
 
 * **REQ-350:** The system shall provide a Patient Navigation Dialog accessible via Escape key that allows reviewers to: restart current patient review, navigate to any previous patient case from the current session with decision history displayed, undo previous classification decisions, and exit Slide Show mode
 
-### **3.6 Full Review Queue for Full Review Cases**
+### **3.6 Review Tasks Sidebar Interface**
 
 #### *3.6.1 Description*
 
-For treatments requiring Full Review, the system shall route cases to the traditional OIS queue while maintaining workflow integration.
+The Review Tasks sidebar provides real-time visibility and tracking of all patient cases during Slide Show review sessions, maintaining synchronization with the video viewer and providing visual feedback on review progress.
 
 #### *3.6.2 Functional Requirements*
+
+* **REQ-360:** The system shall display a Review Tasks sidebar on the left side of the Slide Show viewer with a fixed width of 280 pixels
+
+* **REQ-361:** The sidebar shall display all cases in the current review session with the following information for each case:
+  - Review date (MM/DD/YYYY format)
+  - Patient name (displayed in uppercase)
+  - Anatomic treatment site
+  - Calculated shift magnitude in centimeters
+  - Current review status (QR/FR/A)
+
+* **REQ-362:** The sidebar shall use a compact card-based layout with:
+  - Video/camera icon on the left side of each task card
+  - Date displayed in small bold font on the top line
+  - "Review {Anatomy}" in larger normal font on the second line
+  - Patient name in small uppercase font on the bottom line
+  - Status indicator right-aligned with color coding
+
+* **REQ-363:** The system shall implement real-time synchronization between the sidebar and video viewer:
+  - Currently playing video case shall be visually highlighted with a left border accent
+  - Active case background color shall change to indicate current focus
+  - Status updates shall reflect immediately when classifications are made
+
+* **REQ-364:** The sidebar shall implement the following color coding for status indicators:
+  - Quick Review (QR): Purple/Indigo (#6366a3)
+  - Full Review (FR): Red (#dc3545)
+  - Acceptable (A): Green (#4caf50)
+
+* **REQ-365:** The sidebar header shall display "My Review Tasks" with a purple background (#6366a3) consistent with Medlever design language
+
+* **REQ-366:** The system shall automatically sort cases by shift magnitude (highest first) to prioritize review of cases with larger shifts
+
+* **REQ-367:** The sidebar shall maintain scroll position and visibility of the active case during review navigation
+
+* **REQ-368:** When a case classification is changed, the sidebar shall:
+  - Immediately update the status indicator and color
+  - Apply visual feedback (opacity change) for completed cases
+  - Maintain the highlight on the current active case
+
+* **REQ-369:** The sidebar shall be responsive to window resizing while maintaining its fixed width and ensuring the video viewer adjusts to the remaining space
+
+### **3.7 Full Review Queue for Full Review Cases**
+
+#### *3.7.1 Description*
+
+For treatments requiring Full Review, the system shall route cases to the traditional OIS queue while maintaining workflow integration.
+
+#### *3.7.2 Functional Requirements*
 
 * **REQ-360:** The system shall annotate items as "Full Review (RO explicitly requests Full Review in the OIS)" when RO requires it
 
@@ -388,13 +435,13 @@ For treatments requiring Full Review, the system shall route cases to the tradit
 
 * **REQ-400:** The system shall support both sufficient and insufficient link scenarios based on configuration
 
-### **3.7 Automated Slide Show Preparation**
+### **3.8 Automated Slide Show Preparation**
 
-#### *3.7.1 Description*
+#### *3.8.1 Description*
 
 The system shall automatically monitor for newly completed treatment sessions and prepare Slide Shows in advance of reviewer access, optimizing clinical workflow efficiency.
 
-#### *3.7.2 Functional Requirements*
+#### *3.8.2 Functional Requirements*
 
 * **REQ-1000:** The system shall poll OIS treatment records every 10 minutes to identify newly completed treatment sessions requiring Slide Show preparation
 
@@ -410,13 +457,13 @@ The system shall automatically monitor for newly completed treatment sessions an
 
 * **REQ-1060:** The system shall provide configuration options for polling intervals, retry attempts, and fallback classification logic
 
-### **3.8 Machine Learning and Adaptive Thresholds**
+### **3.9 Machine Learning and Adaptive Thresholds**
 
-#### *3.8.1 Description*
+#### *3.9.1 Description*
 
 The system may implement machine learning capabilities to optimize triage decisions based on radiation oncologist feedback and decision patterns.
 
-#### *3.8.2 Functional Requirements*
+#### *3.9.2 Functional Requirements*
 
 * **REQ-410:** The system shall track radiation oncologist decisions and correlate with case characteristics
 
@@ -430,23 +477,63 @@ The system may implement machine learning capabilities to optimize triage decisi
 
 * **REQ-460:** The system shall implement safeguards to prevent threshold drift beyond clinically acceptable ranges
 
-### **3.9 Review Tool Integration and Navigation**
+### **3.10 Session Completion and Approval Workflow**
 
-#### *3.9.1 Description*
+#### *3.10.1 Description*
+
+Upon completing all case reviews, the system shall provide an intelligent approval workflow that differentiates between sessions with Acceptable cases requiring batch approval and sessions without, supporting both clinical requirements and demonstration scenarios.
+
+#### *3.10.2 Functional Requirements*
+
+* **REQ-500:** The system shall display a session completion overlay with golden trophy icon upon reviewing all cases
+
+* **REQ-501:** The completion overlay shall display comprehensive session statistics including:
+  - Total cases reviewed
+  - Number of Acceptable classifications
+  - Number of Full Review classifications
+  - Completion percentage with animated progress bar
+  - Total session review time
+
+* **REQ-502:** The system shall implement conditional button logic based on case classifications:
+  - If NO cases are classified as "Acceptable": Display "Return to Queue" button
+  - If AT LEAST ONE case is classified as "Acceptable": Display "Approve all 'Acceptable' sessions" button
+
+* **REQ-503:** When "Approve all 'Acceptable' sessions" is selected, the system shall display an approval dialog containing:
+  - List of all patients marked as Acceptable with their details (name, anatomy, shift magnitude)
+  - Static user display showing "User: radonc@medlever.com"
+  - Password input field for authentication
+  - Approve and Cancel action buttons
+
+* **REQ-504:** Upon successful approval authentication:
+  - All cases classified as "Acceptable" shall be removed from the Review Tasks sidebar
+  - Cases classified as "Quick Review" or "Full Review" shall remain in the sidebar
+  - A "Return to Queue" button shall appear at the bottom of the sidebar
+  - The approval dialog and completion overlay shall close
+
+* **REQ-505:** The sidebar "Return to Queue" button shall:
+  - Appear only after approval process is complete
+  - Navigate back to the home page (/#!/)
+  - Support demonstration reset functionality
+
+* **REQ-506:** The "Return to Queue" button in the completion overlay (when no Acceptable cases exist) shall navigate directly to the home page (/#!/)
+
+### **3.11 Review Tool Integration and Navigation**
+
+#### *3.11.1 Description*
 
 The system shall integrate with OIS vendor review tools for seamless workflow and automated navigation.
 
-#### *3.9.2 Functional Requirements*
+#### *3.11.2 Functional Requirements*
 
-* **REQ-470:** The system shall perform agentic computer use for driving OIS review tools
+* **REQ-507:** The system shall perform agentic computer use for driving OIS review tools
 
-* **REQ-480:** The system shall identify appropriate image views for Slide Show creation
+* **REQ-508:** The system shall identify appropriate image views for Slide Show creation
 
-* **REQ-490:** The system shall navigate to reasonable starting points for all review workflows
+* **REQ-509:** The system shall navigate to reasonable starting points for all review workflows
 
-* **REQ-500:** The system shall capture and process images for gallery and Slide Show creation
+* **REQ-510:** The system shall capture and process images for gallery and Slide Show creation
 
-* **REQ-510:** The system shall maintain session state and navigation context across different review modes
+* **REQ-511:** The system shall maintain session state and navigation context across different review modes
 
 ---
 
@@ -466,7 +553,7 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 * **REQ-570:** The system shall implement responsive design for various screen sizes and resolutions
 
-#### **4.1.1 Task List Interface**
+#### **4.1.1 Review Tasks Interface**
 
 * **REQ-571:** The system shall implement a purple-themed task list sidebar consistent with Medlever's visual design language with compressed headers for maximum video focus
   * **REQ-571.1:** Main header shall display "Quick Review - Image Review Triage Agent"
@@ -485,11 +572,11 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 * **REQ-577:** The task list shall display provider names (e.g., SHANNON FLEMING, COREY GARDNER, FELIPE BOWEN) associated with each task
 
-* **REQ-578:** The task list header shall display "My Task List" with appropriate user context
+* **REQ-578:** The review tasks header shall display "My Review Tasks" with appropriate user context
 
 * **REQ-579:** The task list shall maintain consistent styling with existing Medlever UI components including fonts, spacing, and visual hierarchy
 
-#### **4.1.2 Data Propagation and Task List Integration**
+#### **4.1.2 Data Propagation and Review Tasks Integration**
 
 * **REQ-580:** Each task in the task list (accessed via #!) shall correspond to a specific patient case with associated video in the Slide Show review
 
@@ -706,7 +793,7 @@ The system shall integrate with OIS vendor review tools for seamless workflow an
 
 * **Slide Show Review:** Interactive Slide Show playback system for rapid case assessment with keyboard controls
 
-* **Task List:** A purple-themed sidebar interface component displaying pending tasks, consistent with Medlever's visual design, appearing on the first and last pages of the application
+* **Review Tasks:** A purple-themed sidebar interface component displaying pending review tasks, consistent with Medlever's visual design, appearing on the first and last pages of the application
 
 ### **8.2 References**
 

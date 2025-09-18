@@ -35,7 +35,15 @@ module.exports = {
         use: [
           'style-loader',
           'css-loader',
-          'sass-loader',
+          {
+            loader: 'sass-loader',
+            options: {
+              api: 'modern',
+              sassOptions: {
+                // You can add other sass options here if needed
+              }
+            }
+          }
         ],
       },
       {
