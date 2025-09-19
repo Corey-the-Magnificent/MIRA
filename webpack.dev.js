@@ -40,7 +40,16 @@ module.exports = {
             options: {
               api: 'modern',
               sassOptions: {
-                // You can add other sass options here if needed
+                quietDeps: true,
+                // Suppress deprecation warnings
+                logger: {
+                  warn: function(message, options) {
+                    // Ignore deprecation warnings
+                    if (!message.includes('deprecated')) {
+                      console.warn(message);
+                    }
+                  }
+                }
               }
             }
           }

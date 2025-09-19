@@ -1,5 +1,8 @@
 /* MIRA Slide Show Viewer Styles */
 
+// Import Medlever theme variables
+@import './medlever-theme';
+
 .slideshow-viewer {
     position: relative;
     height: 100vh;
@@ -16,12 +19,12 @@
         align-items: center;
         padding: 10px 20px; // Reduced from 20px
         background: #2d2d2d;
-        border-bottom: 1px solid #4a9eff; // Thinner border
+        border-bottom: 1px solid $medlever-accent; // Thinner border
 
         .case-info {
             h3 {
                 margin: 0 0 4px 0; // Reduced margin
-                color: #4a9eff;
+                color: $medlever-accent;
                 font-size: 1.1em; // Smaller font
                 font-weight: normal; // Less bold
             }
@@ -104,13 +107,13 @@
 
         /* Sidebar Header */
         .sidebar-header {
-            background: #6f42c1; /* Dark purple matching the image */
+            background: $medlever-primary; /* Medlever purple theme */
             color: white;
             padding: 15px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #5a32a3;
+            border-bottom: 1px solid $medlever-primary-dark;
 
             .sidebar-title {
                 display: flex;
@@ -143,7 +146,7 @@
 
         /* Column Headers */
         .sidebar-column-headers {
-            background: #6f42c1; /* Dark purple matching the image */
+            background: $medlever-primary; /* Medlever purple theme */
             color: white;
             padding: 12px 20px;
             display: grid;
@@ -151,7 +154,7 @@
             gap: 10px;
             font-size: 0.9em;
             font-weight: bold;
-            border-bottom: 1px solid #5a32a3;
+            border-bottom: 1px solid $medlever-primary-dark;
 
             .column-header {
                 display: flex;
@@ -195,7 +198,7 @@
                 }
 
                 &.selected {
-                    background: #6f42c1;
+                    background: $medlever-primary;
                     color: white;
 
                     .task-icon i {
@@ -215,7 +218,7 @@
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    background: #6f42c1;
+                    background: $medlever-primary;
                     border-radius: 50%;
                     color: white;
 
@@ -338,9 +341,9 @@
                 }
 
                 &:hover {
-                    border-color: #4a9eff;
-                    background: rgba(74, 158, 255, 0.1);
-                    color: #4a9eff;
+                    border-color: $medlever-accent;
+                    background: rgba(155, 142, 193, 0.1);
+                    color: $medlever-accent;
                 }
 
                 &:active {
@@ -363,7 +366,7 @@
                 transition: all 0.2s ease;
 
                 &:hover {
-                    color: #4a9eff;
+                    color: $medlever-accent;
                     transform: scale(1.1);
                 }
 
@@ -456,7 +459,7 @@
                 transition: all 0.2s ease;
 
                 &:hover {
-                    color: #4a9eff;
+                    color: $medlever-accent;
                     transform: scale(1.1);
                 }
             }
@@ -567,7 +570,7 @@
                 border-radius: 12px;
                 box-shadow: 0 6px 25px rgba(0, 0, 0, 0.6);
                 background: rgba(45, 45, 45, 0.95);
-                border: 2px solid rgba(74, 158, 255, 0.3);
+                border: 2px solid rgba(155, 142, 193, 0.3);
 
                 .classification-text {
                     display: flex;
@@ -728,7 +731,7 @@
                 font-size: 10px;
 
                 &.btn-primary {
-                    background: #4a9eff;
+                    background: $medlever-accent;
                     color: white;
                 }
 
@@ -754,7 +757,7 @@
 
         h5 {
             margin: 0 0 10px 0;
-            color: #4a9eff;
+            color: $medlever-accent;
         }
 
         .annotation-item {
@@ -765,7 +768,7 @@
             font-size: 0.9em;
 
             .timestamp {
-                color: #4a9eff;
+                color: $medlever-accent;
                 font-weight: bold;
                 margin-right: 8px;
             }
@@ -793,7 +796,7 @@
 
             h5 {
                 margin: 0 0 10px 0;
-                color: #4a9eff;
+                color: $medlever-accent;
                 font-size: 1em;
             }
 
@@ -809,7 +812,7 @@
 
                     kbd {
                         background: #1a1a1a;
-                        color: #4a9eff;
+                        color: $medlever-accent;
                         padding: 2px 6px;
                         border-radius: 3px;
                         font-family: monospace;
@@ -847,7 +850,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
             background: #2d2d2d;
-            border: 2px solid #4a9eff;
+            border: 2px solid $medlever-accent;
             border-radius: 10px;
             padding: 30px;
             min-width: 600px;
@@ -857,7 +860,7 @@
 
             h3 {
                 margin: 0 0 20px 0;
-                color: #4a9eff;
+                color: $medlever-accent;
                 text-align: center;
             }
 
@@ -884,7 +887,7 @@
 
             .case-history {
                 h4 {
-                    color: #4a9eff;
+                    color: $medlever-accent;
                     margin-bottom: 15px;
                 }
 
@@ -904,12 +907,12 @@
                         transition: background-color 0.2s;
 
                         &:hover {
-                            background: rgba(74, 158, 255, 0.1);
+                            background: rgba(155, 142, 193, 0.1);
                         }
 
                         &.current {
-                            background: rgba(74, 158, 255, 0.2);
-                            border-left: 4px solid #4a9eff;
+                            background: rgba(155, 142, 193, 0.2);
+                            border-left: 4px solid $medlever-accent;
                         }
 
                         &.classified {
@@ -962,11 +965,11 @@
         transition: all 0.2s;
 
         &.btn-primary {
-            background: #4a9eff;
+            background: $medlever-primary;
             color: white;
 
             &:hover:not(:disabled) {
-                background: #357abd;
+                background: $medlever-primary-dark;
             }
         }
 
@@ -1143,8 +1146,8 @@
         }
         20% {
             transform: scale(1.15);
-            border-color: #4a9eff; // Blue
-            color: #4a9eff;
+            border-color: $medlever-accent; // Blue
+            color: $medlever-accent;
             border-width: 2px;
         }
         40% {

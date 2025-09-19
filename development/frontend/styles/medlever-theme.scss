@@ -1,0 +1,345 @@
+/* Medlever Color Theme Variables */
+
+// Primary Colors - Based on Medlever purple scheme
+$medlever-primary: #6B5B95;        // Main purple from sidebar
+$medlever-primary-dark: #5A4A7D;   // Darker purple for hover states
+$medlever-primary-light: #8B7BAE;  // Lighter purple for accents
+$medlever-accent: #9B8EC1;         // Light purple for highlights
+
+// Background Colors
+$bg-dark: #2D2A3E;                 // Dark background
+$bg-sidebar: #3E3A52;              // Sidebar background
+$bg-card: #F8F8F9;                 // Light grey card background
+$bg-overlay: rgba(45, 42, 62, 0.95); // Overlay background
+
+// Text Colors
+$text-primary: #2C2C2C;            // Dark text on light backgrounds
+$text-light: #FFFFFF;              // Light text on dark backgrounds
+$text-muted: #8B8B8B;              // Muted grey text
+$text-secondary: #6C6C6C;          // Secondary grey text
+
+// Status Colors
+$status-success: #4CAF50;          // Green for success/acceptable
+$status-warning: #FF9800;          // Orange for warning
+$status-danger: #F44336;           // Red for danger/full review
+$status-info: #2196F3;             // Blue for info
+
+// Button Colors
+$btn-primary-bg: $medlever-primary;
+$btn-primary-hover: $medlever-primary-dark;
+$btn-secondary-bg: #E0E0E0;
+$btn-secondary-text: $text-primary;
+$btn-secondary-hover: #D0D0D0;
+
+// Border and Shadow
+$border-color: #E1E1E1;
+$border-radius: 8px;
+$box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+$box-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+// Apply theme to existing classes
+.app-header {
+    background: linear-gradient(135deg, $medlever-primary 0%, $medlever-primary-dark 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    h1 {
+        color: $text-light;
+    }
+
+    .welcome {
+        color: rgba(255, 255, 255, 0.9);
+    }
+}
+
+// Update buttons globally
+.btn {
+    border-radius: $border-radius;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    text-transform: none;
+    letter-spacing: 0.5px;
+
+    &.btn-primary {
+        background: $btn-primary-bg;
+        border-color: $btn-primary-bg;
+        color: $text-light;
+
+        &:hover {
+            background: $btn-primary-hover;
+            border-color: $btn-primary-hover;
+            box-shadow: $box-shadow-hover;
+        }
+    }
+
+    &.btn-secondary {
+        background: $btn-secondary-bg;
+        border-color: $border-color;
+        color: $btn-secondary-text;
+
+        &:hover {
+            background: $btn-secondary-hover;
+            box-shadow: $box-shadow;
+        }
+    }
+}
+
+// Update session complete overlay
+.session-complete-overlay {
+    background: $bg-overlay;
+
+    .session-complete-container {
+        background: linear-gradient(145deg, $bg-dark, #1a1926);
+
+        .stat-number {
+            color: $medlever-accent !important;
+        }
+
+        .rate-fill {
+            background: linear-gradient(90deg, $medlever-primary, $medlever-accent) !important;
+        }
+    }
+}
+
+// Update approval dialog
+.approval-dialog-overlay {
+    background: rgba(0, 0, 0, 0.7);
+
+    .approval-dialog-container {
+        background: $bg-card;
+        border-radius: $border-radius;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+
+        h2 {
+            color: $text-primary;
+        }
+
+        .approval-patient-item {
+            background: white;
+            border: 1px solid $border-color;
+            border-radius: 6px;
+
+            &:hover {
+                box-shadow: $box-shadow;
+            }
+
+            .patient-name {
+                color: $text-primary;
+            }
+
+            .patient-site {
+                color: $text-secondary;
+            }
+
+            .check-icon {
+                color: $status-success;
+            }
+        }
+
+        .auth-password input {
+            border: 1px solid $border-color;
+            border-radius: 6px;
+            padding: 10px 15px;
+
+            &:focus {
+                border-color: $medlever-primary;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1);
+            }
+        }
+    }
+}
+
+// Update sidebar styles
+.review-sidebar {
+    background: $bg-sidebar;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+    .sidebar-header {
+        background: $medlever-primary;
+        color: $text-light;
+        padding: 20px;
+
+        h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
+    }
+
+    .sidebar-task-item {
+        background: white;
+        border-radius: 6px;
+        margin: 10px;
+        padding: 12px;
+        box-shadow: $box-shadow;
+        transition: all 0.2s ease;
+
+        &:hover {
+            box-shadow: $box-shadow-hover;
+            transform: translateY(-2px);
+        }
+
+        &.active {
+            border-left: 4px solid $medlever-primary;
+        }
+
+        .task-date {
+            color: $text-muted;
+            font-size: 12px;
+        }
+
+        .task-name {
+            color: $text-primary;
+            font-weight: 500;
+            margin: 4px 0;
+        }
+
+        .patient-name {
+            color: $text-secondary;
+            font-size: 13px;
+        }
+
+        .status-qr {
+            background: $medlever-primary;
+            color: white;
+        }
+
+        .status-a {
+            background: $status-success;
+            color: white;
+        }
+
+        .status-fr {
+            background: $status-danger;
+            color: white;
+        }
+    }
+}
+
+// Patient task sidebar (home page)
+.patient-task-sidebar {
+    .sidebar-header {
+        background: $medlever-primary;
+
+        .sidebar-title {
+            color: $text-light;
+            font-weight: 500;
+        }
+    }
+
+    .patient-task-item {
+        background: white;
+        border: 1px solid $border-color;
+        transition: all 0.2s ease;
+
+        &:hover {
+            box-shadow: $box-shadow;
+            background: #E8E3F4;
+        }
+
+        &.selected {
+            background: #DDD6EA;
+            border-left: 4px solid $medlever-primary;
+        }
+
+        .task-icon {
+            color: $medlever-primary;
+        }
+
+        .task-date {
+            color: $text-muted;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .task-name {
+            color: $text-primary;
+            font-size: 14px;
+        }
+
+        .patient-name {
+            color: $text-secondary;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+
+            &.status-qr {
+                background: $medlever-primary;
+                color: white;
+            }
+
+            &.status-complete {
+                background: $status-success;
+                color: white;
+            }
+        }
+    }
+}
+
+// Update loading screen
+.loading-screen {
+    background: linear-gradient(135deg, $medlever-primary 0%, $medlever-primary-dark 100%);
+
+    .loading-content {
+        h2 {
+            color: $text-light;
+        }
+
+        p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .loading-spinner {
+            color: $text-light;
+        }
+    }
+}
+
+// Update video player controls
+.video-js {
+    .vjs-control-bar {
+        background: rgba(45, 42, 62, 0.9);
+    }
+
+    .vjs-play-progress {
+        background: $medlever-primary;
+    }
+
+    .vjs-volume-level {
+        background: $medlever-primary;
+    }
+}
+
+// Notification styles
+.classification-notification {
+    background: $bg-card;
+    border: 1px solid $border-color;
+    color: $text-primary;
+
+    &.classification-acceptable {
+        border-left: 4px solid $status-success;
+    }
+
+    &.classification-full-review {
+        border-left: 4px solid $status-danger;
+    }
+}
+
+// Update case header
+.case-header {
+    background: rgba(45, 42, 62, 0.95);
+
+    .patient-details {
+        color: $text-light;
+    }
+
+    .shift-info {
+        color: rgba(255, 255, 255, 0.8);
+    }
+}
