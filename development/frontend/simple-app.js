@@ -43,6 +43,63 @@ window.angular = angular;
     // Create main application with ng dependency
     var app = angular.module('mira', ['ng']);
 
+    // Add autofocus directive to properly handle focus
+    app.directive('autoFocus', ['$timeout', '$interval', function($timeout, $interval) {
+        return {
+            restrict: 'A',
+            link: function(scope, element, attrs) {
+                var el = element[0];
+                var focusInterval = null;
+
+                // Function to check if element is visible
+                function isVisible(elem) {
+                    return !!(elem.offsetWidth || elem.offsetHeight || elem.getClientRects().length);
+                }
+
+                // Function to focus the element
+                function focusElement() {
+                    if (isVisible(el) && document.activeElement !== el) {
+                        el.focus();
+                        el.select();
+                        console.log('AutoFocus: Element focused');
+                    }
+                }
+
+                // Aggressive focus management - keep focus for first 2 seconds
+                function maintainFocus() {
+                    // Initial focus
+                    focusElement();
+
+                    // Set up interval to maintain focus
+                    var intervalCount = 0;
+                    focusInterval = $interval(function() {
+                        if (document.activeElement !== el && isVisible(el)) {
+                            console.log('AutoFocus: Refocusing element');
+                            el.focus();
+                        }
+
+                        intervalCount++;
+                        // Stop after 2 seconds (20 checks at 100ms intervals)
+                        if (intervalCount >= 20) {
+                            $interval.cancel(focusInterval);
+                            console.log('AutoFocus: Focus maintenance complete');
+                        }
+                    }, 100);
+                }
+
+                // Start focusing after element is rendered
+                $timeout(maintainFocus, 150);
+
+                // Clean up on destroy
+                scope.$on('$destroy', function() {
+                    if (focusInterval) {
+                        $interval.cancel(focusInterval);
+                    }
+                });
+            }
+        };
+    }]);
+
     // Add countdown timer component
     app.component('countdownTimer', {
         template: `
@@ -653,10 +710,12 @@ window.angular = angular;
                         </div>
                     </div>
 
-                    <!-- Return to Queue Button at Bottom -->
+                    <!-- Bottom Button Section -->
                     <div class="sidebar-bottom-button" ng-if="$ctrl.showBottomButton">
-                        <button class="btn btn-secondary" ng-click="$ctrl.resetDemo()">
-                            Return to Queue
+                        <button class="btn btn-secondary"
+                                ng-click="$ctrl.restartDemo()">
+                            <i class="fas fa-redo"></i>
+                            Restart Demo
                         </button>
                     </div>
                 </div>
@@ -712,9 +771,26 @@ window.angular = angular;
                             </div>
 
                             <div class="completion-actions">
-                                <button class="btn btn-primary" ng-click="$ctrl.hasAcceptableCases() ? $ctrl.approveAcceptableSessions() : $ctrl.returnToQueue()">
-                                    <span ng-if="!$ctrl.hasAcceptableCases()">Return to Queue</span>
-                                    <span ng-if="$ctrl.hasAcceptableCases()">Approve all 'Acceptable' sessions</span>
+                                <!-- FIRST APPEARANCE: Only show approval button -->
+                                <button class="btn btn-primary"
+                                        ng-if="$ctrl.hasAcceptableCases() && !$ctrl.hasApprovedCases"
+                                        ng-click="$ctrl.approveAcceptableSessions()">
+                                    Approve all 'Acceptable' sessions
+                                </button>
+
+                                <!-- AFTER APPROVAL: Show FR task creation and Restart Demo buttons -->
+                                <button class="btn btn-primary"
+                                        ng-if="$ctrl.hasFullReviewCases() && $ctrl.hasApprovedCases"
+                                        ng-click="$ctrl.createFullReviewTasks()">
+                                    <i class="fas fa-robot"></i>
+                                    Create Full Review Tasks
+                                </button>
+
+                                <button class="btn btn-secondary"
+                                        ng-if="$ctrl.hasApprovedCases"
+                                        ng-click="$ctrl.restartDemo()">
+                                    <i class="fas fa-redo"></i>
+                                    Restart Demo
                                 </button>
                             </div>
                         </div>
@@ -742,9 +818,15 @@ window.angular = angular;
                                 <div class="auth-password">
                                     <label>Enter Password:</label>
                                     <input type="password"
+                                           id="approval-password-input"
                                            ng-model="$ctrl.password"
+                                           ng-model-options="{ updateOn: 'blur', debounce: 0 }"
                                            placeholder="Enter password"
-                                           ng-keyup="$event.keyCode === 13 && $ctrl.confirmApproval()">
+                                           ng-keydown="$ctrl.handlePasswordKeydown($event)"
+                                           ng-keyup="$event.keyCode === 13 && $ctrl.confirmApproval()"
+                                           ng-focus="$ctrl.passwordFieldFocused = true"
+                                           ng-blur="$ctrl.passwordFieldFocused = false"
+                                           auto-focus>
                                 </div>
                             </div>
 
@@ -754,6 +836,38 @@ window.angular = angular;
                                 </button>
                                 <button class="btn btn-secondary" ng-click="$ctrl.cancelApproval()">
                                     Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FR Tasks Created Completion Screen -->
+                    <div class="session-complete-overlay" ng-if="$ctrl.showFRTasksCompleted">
+                        <div class="session-complete-container">
+                            <div class="trophy-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h2 class="completion-title">Full Review Tasks Created</h2>
+
+                            <div class="completion-stats">
+                                <div class="stat-row">
+                                    <div class="stat-item">
+                                        <span class="stat-number">{{$ctrl.frTasksCreatedCount}}</span>
+                                        <span class="stat-label">Tasks Created</span>
+                                    </div>
+                                </div>
+
+                                <div class="completion-message">
+                                    All Full Review tasks have been successfully created in the Varian system.
+                                    The appropriate radiation oncologists have been notified.
+                                </div>
+                            </div>
+
+                            <div class="completion-actions">
+                                <button class="btn btn-primary"
+                                        ng-click="$ctrl.restartDemo()">
+                                    <i class="fas fa-redo"></i>
+                                    Restart Demo
                                 </button>
                             </div>
                         </div>
@@ -977,6 +1091,11 @@ window.angular = angular;
             vm.password = ''; // Store password input
             vm.approvedCases = []; // Store cases to be approved
             vm.showBottomButton = false; // Show return button at bottom of sidebar
+            vm.showCreateTaskButton = false; // Show Create Task button for FR cases
+            vm.isMiraBotVideo = false; // Flag for MIRA-bot video mode
+            vm.showFRTasksCompleted = false; // Show FR tasks completion screen
+            vm.frTasksCreatedCount = 0; // Number of FR tasks created
+            vm.hasApprovedCases = false; // Track if approval has been done
 
             // Patient tasks data for sidebar
             vm.patientTasks = [];
@@ -1556,6 +1675,12 @@ window.angular = angular;
                 });
             };
 
+            vm.hasFullReviewCases = function() {
+                return vm.sortedCases.some(function(c) {
+                    return c.classification === 'Full Review';
+                });
+            };
+
             vm.getAcceptableCases = function() {
                 return vm.sortedCases.filter(function(c) {
                     return c.classification === 'Acceptable';
@@ -1567,17 +1692,34 @@ window.angular = angular;
                 vm.showApprovalDialog = true;
                 vm.password = '';
 
-                // Focus password field after dialog opens
-                $timeout(function() {
-                    var passwordInput = document.querySelector('.auth-password input');
-                    if (passwordInput) {
-                        passwordInput.focus();
-                    }
-                }, 100);
+                // The auto-focus directive will handle focus
+                // Just make sure Angular has time to render the dialog
+                $scope.$applyAsync();
+            };
+
+            // Handle keydown in password field to prevent focus loss
+            vm.handlePasswordKeydown = function(event) {
+                // Prevent the event from bubbling up which might cause focus loss
+                event.stopPropagation();
+
+                // Keep focus on the input
+                var passwordInput = document.getElementById('approval-password-input');
+                if (passwordInput && document.activeElement !== passwordInput) {
+                    console.log('Refocusing password input on keydown');
+                    passwordInput.focus();
+                }
             };
 
             vm.confirmApproval = function() {
                 console.log('Processing approval');
+
+                // Get password value directly from field if model not updated yet
+                if (!vm.password) {
+                    var passwordField = document.getElementById('approval-password-input');
+                    if (passwordField) {
+                        vm.password = passwordField.value;
+                    }
+                }
 
                 // Simulate approval process
                 if (vm.password) {
@@ -1591,13 +1733,21 @@ window.angular = angular;
                         vm.currentCaseIndex = 0;
                     }
 
-                    // Close dialogs
+                    // Close approval dialog first
                     vm.showApprovalDialog = false;
-                    vm.showCompletionSummary = false;
                     vm.password = '';
 
-                    // Show bottom button in sidebar
+                    // Show celebration screen again after approval completes (REQ-290.1)
+                    vm.showCompletionSummary = true;
+
+                    // Mark that approval has been done
+                    vm.hasApprovedCases = true;
+
+                    // Show bottom button in sidebar for creating tasks
                     vm.showBottomButton = true;
+
+                    // Enable the Create Task button if there are FR cases remaining (REQ-290.3)
+                    vm.showCreateTaskButton = vm.sortedCases.length > 0;
 
                     console.log('Approval complete - removed Acceptable cases');
                 }
@@ -1619,11 +1769,130 @@ window.angular = angular;
                 window.location.href = '/#!/';
             };
 
-            vm.resetDemo = function() {
-                console.log('Resetting demo - returning to home');
+            vm.restartDemo = function() {
+                console.log('Restarting demo - returning to home');
 
                 // Navigate back to home
                 window.location.href = '/#!/';
+            };
+
+            // Create Full Review Tasks - plays FR videos for each patient
+            vm.createFullReviewTasks = function() {
+                console.log('Starting Full Review task creation');
+
+                // Close completion summary
+                vm.showCompletionSummary = false;
+
+                // Filter to only FR cases
+                var frCases = vm.sortedCases.filter(function(c) {
+                    return c.classification === 'Full Review';
+                });
+
+                if (frCases.length === 0) {
+                    console.log('No Full Review cases to process');
+                    return;
+                }
+
+                // Store FR cases for processing
+                vm.frTasksToCreate = frCases;
+                vm.currentFRTaskIndex = 0;
+                vm.totalFRTasks = frCases.length;
+
+                // Start playing FR task creation videos
+                playNextFRTaskVideo();
+            };
+
+            // Play the next FR task creation video
+            function playNextFRTaskVideo() {
+                if (vm.currentFRTaskIndex >= vm.frTasksToCreate.length) {
+                    // All FR videos complete - show final celebration
+                    showFRTasksCompletedScreen();
+                    return;
+                }
+
+                var currentCase = vm.frTasksToCreate[vm.currentFRTaskIndex];
+                console.log('Playing FR task video for:', currentCase.patientName);
+
+                // Set special video URL for FR task creation
+                var frVideoUrl = '/videos/slideshow/create_FR_task.mp4'; // Generic FR task creation video
+
+                if (vm.player) {
+                    vm.player.src({
+                        src: frVideoUrl,
+                        type: 'video/mp4'
+                    });
+
+                    // Play the video
+                    vm.player.ready(function() {
+                        vm.player.play();
+
+                        // When video ends, move to next FR case
+                        vm.player.one('ended', function() {
+                            vm.currentFRTaskIndex++;
+                            $timeout(function() {
+                                playNextFRTaskVideo();
+                            }, 500); // Small delay between videos
+                        });
+                    });
+                }
+            }
+
+            // Show final celebration screen after all FR tasks created
+            function showFRTasksCompletedScreen() {
+                console.log('All FR tasks created');
+
+                // Show special completion screen
+                vm.showFRTasksCompleted = true;
+                vm.frTasksCreatedCount = vm.totalFRTasks;
+
+                // Hide video player
+                if (vm.player) {
+                    vm.player.pause();
+                }
+
+                $scope.$apply();
+            }
+
+            // Launch MIRA-bot video demonstration (REQ-290.4, REQ-290.5)
+            vm.launchMiraBot = function() {
+                console.log('Launching MIRA-bot video demonstration');
+
+                // Hide completion summary if showing
+                vm.showCompletionSummary = false;
+
+                // Reset video player for MIRA-bot video
+                vm.isMiraBotVideo = true;
+                vm.currentCaseIndex = -1; // Special index for MIRA-bot video
+
+                // Create a special case entry for MIRA-bot video
+                var miraBotCase = {
+                    caseId: 'mira-bot-demo',
+                    patientName: 'MIRA-Bot Demo',
+                    patientId: 'MIRA-BOT',
+                    treatmentSite: 'System Integration',
+                    videoUrl: '/videos/mira-bot-demo.mp4', // Pre-recorded MIRA-bot video
+                    shiftMagnitude: 0
+                };
+
+                // Load the MIRA-bot video using existing player
+                if (vm.player) {
+                    vm.player.src({
+                        src: miraBotCase.videoUrl,
+                        type: 'video/mp4'
+                    });
+
+                    // Play the video
+                    vm.player.ready(function() {
+                        vm.player.play();
+                    });
+
+                    console.log('Playing MIRA-bot demonstration video');
+                } else {
+                    console.error('Video player not initialized');
+                }
+
+                // Update UI to show MIRA-bot mode
+                $scope.$apply();
             }
 
             function setupKeyboardHandlers() {

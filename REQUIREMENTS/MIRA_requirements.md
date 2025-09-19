@@ -276,7 +276,19 @@ For treatments categorized as "Quick Review" cases, the system shall create inte
 
 * **REQ-290:** The system should adapt playback speed based on oncologist behavioral patterns
 
-#### *3.5.3 Countdown Timer and Automatic Playback*
+#### *3.5.3 MIRA-bot Full Review Task Creation*
+
+* **REQ-290.1:** After bulk approval completion, the system shall display the session completion celebration screen and close the bulk approval dialog
+
+* **REQ-290.2:** The sidebar shall display only patients with "Full Review" (FR) status after bulk approval
+
+* **REQ-290.3:** The system shall display a "Create Task" button at the bottom of the sidebar when Full Review patients are present
+
+* **REQ-290.4:** When the "Create Task" button is clicked, the system shall play a pre-recorded video demonstrating MIRA-bot creating Full Review tasks in the Varian system
+
+* **REQ-290.5:** The MIRA-bot video shall use the existing Slide Show viewer with standard playback controls (pause, speed adjustment, navigation)
+
+#### *3.5.4 Countdown Timer and Automatic Playback*
 
 * **REQ-291:** The system shall display a 3-second countdown timer (3, 2, 1) when initiating a Slide Show session before automatically starting the first patient's video playback
 
