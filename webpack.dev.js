@@ -89,6 +89,11 @@ module.exports = {
           from: 'data',
           to: 'data',
           noErrorOnMissing: true,
+        },
+        {
+          from: 'development/frontend/examples',
+          to: 'development/frontend/examples',
+          noErrorOnMissing: true,
         }
       ],
     }),

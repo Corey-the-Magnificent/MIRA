@@ -1,0 +1,151 @@
+<div class="slideshow-viewer">
+    <!-- Initial Play Button Overlay -->
+    <div class="slideshow-initial-overlay" ng-if="!vm.hasStarted && !vm.isPlaying">
+        <div class="play-button-container">
+            <button class="play-button-large" ng-click="vm.startSlideshow()">
+                <i class="fas fa-play"></i>
+            </button>
+            <div class="play-instructions">
+                <p>Click to Start Slideshow Review</p>
+                <small>Use keyboard controls during playback</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Player Container -->
+    <div class="video-container" ng-class="{'hidden': !vm.hasStarted}">
+        <video id="slideshow-video-player"
+               class="video-js vjs-default-skin vjs-big-play-centered"
+               width="100%"
+               height="100%">
+            <p class="vjs-no-js">
+                To view this video please enable JavaScript, and consider upgrading to a web browser that
+                supports HTML5 video.
+            </p>
+        </video>
+
+        <!-- Countdown Timer Display -->
+        <div class="countdown-timer" ng-if="vm.countdownTime > 0 && vm.isPlaying">
+            <div class="timer-display">{{vm.countdownTime}}s</div>
+        </div>
+
+        <!-- Speed Indicator -->
+        <div class="speed-indicator" ng-if="vm.playbackSpeed !== 1.0">
+            <span>{{vm.playbackSpeed}}x</span>
+        </div>
+
+        <!-- Classification Feedback -->
+        <div class="classification-feedback" ng-if="vm.showClassificationFeedback">
+            <div class="feedback-content" ng-class="{
+                'acceptable': vm.showClassificationFeedback === vm.CLASSIFICATION.ACCEPTABLE,
+                'full-review': vm.showClassificationFeedback === vm.CLASSIFICATION.FULL_REVIEW
+            }">
+                <i class="fas" ng-class="{
+                    'fa-check': vm.showClassificationFeedback === vm.CLASSIFICATION.ACCEPTABLE,
+                    'fa-exclamation-triangle': vm.showClassificationFeedback === vm.CLASSIFICATION.FULL_REVIEW
+                }"></i>
+                <span>{{vm.showClassificationFeedback}}</span>
+            </div>
+        </div>
+
+        <!-- Annotation Mode -->
+        <div class="annotation-overlay" ng-if="vm.annotationMode">
+            <div class="annotation-dialog">
+                <h3>Add Annotation at {{vm.annotationTimestamp}}</h3>
+                <textarea id="annotation-input"
+                          class="annotation-input"
+                          ng-model="vm.annotationText"
+                          placeholder="Enter your annotation..."
+                          autofocus></textarea>
+                <div class="annotation-actions">
+                    <button class="btn btn-primary" ng-click="vm.saveAnnotation()">
+                        Save (Ctrl/Cmd + Enter)
+                    </button>
+                    <button class="btn btn-secondary" ng-click="vm.cancelAnnotation()">
+                        Cancel (Esc)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Info Display -->
+        <div class="case-info">
+            <div class="patient-info">
+                <span class="patient-id">Patient: {{vm.getCurrentCase().patientId}}</span>
+                <span class="case-number">Case {{vm.currentCaseIndex + 1}} of {{vm.sortedCases.length}}</span>
+            </div>
+            <div class="shift-info">
+                <span>Shift: {{vm.getCurrentCase().shiftMagnitude | number:2}}mm</span>
+            </div>
+        </div>
+
+        <!-- Keyboard Control Hints -->
+        <div class="control-hints" ng-if="vm.isPaused && !vm.annotationMode">
+            <div class="hint-item">
+                <kbd>Space</kbd> Resume
+            </div>
+            <div class="hint-item">
+                <kbd>↑</kbd> Acceptable
+            </div>
+            <div class="hint-item">
+                <kbd>↓</kbd> Full Review
+            </div>
+            <div class="hint-item">
+                <kbd>←/→</kbd> Navigate
+            </div>
+            <div class="hint-item">
+                <kbd>Esc</kbd> Patient Menu
+            </div>
+        </div>
+
+        <!-- Awaiting Annotation Indicator -->
+        <div class="awaiting-annotation" ng-if="vm.awaitingAnnotationKey && !vm.annotationMode">
+            <p>Press any alphanumeric key to annotate, or press spacebar again to resume playback</p>
+        </div>
+    </div>
+
+    <!-- Patient Navigation Dialog -->
+    <div class="navigation-dialog-overlay" ng-if="vm.showNavigationDialog">
+        <div class="navigation-dialog">
+            <h2>Patient Navigation</h2>
+
+            <div class="patient-list">
+                <div class="patient-item"
+                     ng-repeat="case in vm.sortedCases track by $index"
+                     ng-class="{
+                         'current': $index === vm.currentCaseIndex,
+                         'classified': case.classification
+                     }"
+                     ng-click="vm.navigateToCase($index)">
+                    <div class="patient-index">{{$index + 1}}</div>
+                    <div class="patient-details">
+                        <span class="patient-id">{{case.patientId}}</span>
+                        <span class="shift-magnitude">Shift: {{case.shiftMagnitude | number:2}}mm</span>
+                    </div>
+                    <div class="classification-status" ng-if="case.classification">
+                        <i class="fas" ng-class="{
+                            'fa-check': case.classification === vm.CLASSIFICATION.ACCEPTABLE,
+                            'fa-exclamation-triangle': case.classification === vm.CLASSIFICATION.FULL_REVIEW
+                        }"></i>
+                        <span>{{case.classification}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation-actions">
+                <button class="btn btn-primary" ng-click="vm.hidePatientNavigation()">
+                    <i class="fas fa-times"></i> Close (Esc)
+                </button>
+                <button class="btn btn-secondary" ng-click="vm.undoLastClassification()">
+                    <i class="fas fa-undo"></i> Undo Last
+                </button>
+                <button class="btn btn-secondary" ng-click="vm.restartCurrentCase()">
+                    <i class="fas fa-redo"></i> Restart Current
+                </button>
+                <button class="btn btn-danger" ng-click="vm.exitSlideshow()">
+                    <i class="fas fa-sign-out-alt"></i> Exit Review
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

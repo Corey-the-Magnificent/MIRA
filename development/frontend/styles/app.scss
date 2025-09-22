@@ -9,6 +9,75 @@
 // Import countdown timer styles
 @import './countdown-timer.css';
 
+// Play button overlay styles - Override at the top level for highest priority
+.slideshow-initial-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: #000000 !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    z-index: 99999 !important; // Even higher z-index
+
+    .play-button-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+
+        .play-button-large {
+            width: 250px !important; // Much larger button
+            height: 250px !important;
+            border-radius: 50%;
+            background: #9b8ec1 !important;
+            border: 8px solid #b8afd1 !important;
+            color: white;
+            font-size: 100px !important; // Much larger icon
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(155, 142, 193, 0.5);
+            outline: none;
+
+            &:hover {
+                transform: scale(1.1);
+                background: #8b7eb1 !important;
+                box-shadow: 0 15px 50px rgba(155, 142, 193, 0.7);
+            }
+
+            &:active {
+                transform: scale(0.95);
+            }
+
+            i {
+                margin-left: 15px; // Slight offset to center the play icon visually
+            }
+        }
+
+        .play-instructions {
+            text-align: center;
+            color: white;
+
+            p {
+                margin: 0 0 10px 0;
+                font-size: 1.8em;
+                color: #b8afd1;
+                font-weight: 500;
+            }
+
+            small {
+                color: rgba(255, 255, 255, 0.9);
+                font-size: 1.2em;
+            }
+        }
+    }
+}
+
 // Session Complete Overlay Styles
 .session-complete-overlay {
     position: fixed;
@@ -16,7 +85,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.85);
+    background: #000000;  // Solid black like play button
     display: flex;
     align-items: center;
     justify-content: center;
@@ -24,12 +93,13 @@
     animation: fadeIn 0.3s ease-in-out;
 
     .session-complete-container {
-        background: linear-gradient(145deg, #2c2c3e, #1a1a2e);
+        background: #9b8ec1;  // Purple like play button
+        border: 8px solid #b8afd1;  // Bold purple border
         border-radius: 20px;
         padding: 40px 50px;
         max-width: 600px;
         width: 90%;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 6px 30px rgba(155, 142, 193, 0.5);  // Purple glow
         text-align: center;
         animation: slideUp 0.4s ease-out;
 
@@ -53,100 +123,125 @@
         }
 
         .completion-stats {
+            background: rgba(255, 255, 255, 0.9);  // White background box
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+
             .stat-row {
                 display: flex;
                 justify-content: space-around;
-                margin-bottom: 30px;
+                margin-bottom: 25px;
 
                 .stat-item {
                     flex: 1;
-                    padding: 15px;
-                    background: rgba(255, 255, 255, 0.05);
+                    padding: 20px;
+                    background: rgba(107, 91, 149, 0.08);  // Very light purple tint
                     border-radius: 10px;
                     margin: 0 10px;
+                    text-align: center;
 
                     .stat-number {
                         display: block;
-                        font-size: 36px;
+                        font-size: 42px;
                         font-weight: bold;
-                        color: #9B8EC1;
+                        color: #6b5b95;  // Purple numbers
                         margin-bottom: 5px;
                     }
 
                     .stat-label {
                         display: block;
-                        font-size: 14px;
-                        color: #b8b8b8;
+                        font-size: 12px;
+                        color: #3a3a3a;  // Much darker grey for better visibility
                         text-transform: uppercase;
                         letter-spacing: 0.5px;
+                        font-weight: 600;  // Slightly bolder
                     }
                 }
             }
 
             .completion-rate-container {
-                margin: 30px 0;
                 padding: 20px;
-                background: rgba(255, 255, 255, 0.05);
+                background: rgba(107, 91, 149, 0.08);  // Very light purple
                 border-radius: 10px;
+                text-align: center;
 
                 .rate-label {
                     display: block;
-                    color: #b8b8b8;
-                    font-size: 14px;
+                    color: #3a3a3a;  // Much darker grey for better visibility
+                    font-size: 12px;
                     margin-bottom: 10px;
                     text-transform: uppercase;
                     letter-spacing: 0.5px;
+                    font-weight: 600;  // Slightly bolder
                 }
 
                 .rate-bar {
-                    height: 30px;
-                    background: rgba(0, 0, 0, 0.3);
-                    border-radius: 15px;
+                    height: 12px;
+                    background: rgba(107, 91, 149, 0.15);
+                    border-radius: 6px;
                     overflow: hidden;
                     margin-bottom: 10px;
 
                     .rate-fill {
                         height: 100%;
-                        background: linear-gradient(90deg, $medlever-primary, $medlever-accent);
-                        border-radius: 15px;
+                        background: #6b5b95;  // Solid purple
+                        border-radius: 6px;
                         transition: width 1s ease-out;
                     }
                 }
 
                 .rate-text {
-                    font-size: 24px;
+                    font-size: 28px;
                     font-weight: bold;
-                    color: $medlever-accent;
+                    color: #6b5b95;  // Purple text
                 }
             }
 
             .time-stats {
-                color: #b8b8b8;
-                font-size: 16px;
-                margin-top: 20px;
+                color: #3a3a3a;  // Darker grey for better visibility
+                font-size: 14px;
+                margin-top: 15px;
+                text-align: center;
 
                 i {
                     margin-right: 8px;
-                    color: $medlever-accent;
+                    color: #6b5b95;  // Purple icon
                 }
+            }
+
+            .completion-message {
+                color: #3a3a3a;  // Dark grey text for readability on white background
+                font-size: 16px;
+                line-height: 1.5;
+                margin: 20px 0;
+                padding: 15px;
+                background: rgba(107, 91, 149, 0.05);  // Very light purple tint
+                border-radius: 10px;
+                border: 1px solid rgba(107, 91, 149, 0.15);  // Subtle purple border
             }
         }
 
         .completion-actions {
-            margin-top: 30px;
+            margin-top: 20px;
+            text-align: center;
 
             .btn-primary {
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                background: rgba(255, 255, 255, 0.95);  // White button
                 border: none;
-                color: white;
-                padding: 12px 40px;
+                color: #6b5b95;  // Purple text
+                padding: 14px 45px;
                 font-size: 16px;
-                border-radius: 25px;
+                border-radius: 30px;
                 cursor: pointer;
-                transition: transform 0.2s ease;
+                transition: all 0.2s ease;
+                font-weight: 600;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
                 &:hover {
                     transform: scale(1.05);
+                    background: #ffffff;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
                 }
             }
         }
@@ -182,7 +277,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.85);
+    background: #000000;  // Solid black like play button
     display: flex;
     align-items: center;
     justify-content: center;
@@ -190,16 +285,17 @@
     animation: fadeIn 0.3s ease-in-out;
 
     .approval-dialog-container {
-        background: linear-gradient(145deg, #2c2c3e, #1a1a2e);
+        background: #9b8ec1;  // Purple like play button
+        border: 8px solid #b8afd1;  // Bold purple border
         border-radius: 20px;
         padding: 35px 45px;
         max-width: 500px;
         width: 90%;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 6px 30px rgba(155, 142, 193, 0.5);  // Purple glow
         animation: slideUp 0.4s ease-out;
 
         .approval-title {
-            color: #fff;
+            color: #ffffff;  // Keep header white
             font-size: 26px;
             font-weight: 600;
             margin: 0 0 25px 0;
@@ -207,13 +303,13 @@
         }
 
         .approval-patient-list {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.85);  // Light background
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 25px;
 
             h3 {
-                color: #b8b8b8;
+                color: #3d3d3d;  // Dark grey text
                 font-size: 14px;
                 margin: 0 0 15px 0;
                 text-transform: uppercase;
@@ -223,32 +319,34 @@
             .approval-patient-item {
                 display: flex;
                 align-items: center;
-                padding: 10px;
-                margin-bottom: 8px;
-                background: rgba(255, 255, 255, 0.03);
+                padding: 12px;
+                margin-bottom: 10px;
+                background: rgba(107, 91, 149, 0.15);  // Light purple tint
+                border: 1px solid rgba(155, 142, 193, 0.3);
                 border-radius: 6px;
 
                 i {
-                    color: #4caf50;
+                    color: #6b5b95;  // Purple checkmark instead of green
                     font-size: 18px;
                     margin-right: 12px;
                 }
 
                 .patient-info {
-                    color: #fff;
+                    color: #1a1a1a;  // Black text
                     font-size: 14px;
+                    font-weight: 500;
                 }
             }
         }
 
         .approval-auth-section {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.85);  // Light background
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 25px;
 
             .auth-user {
-                color: #b8b8b8;
+                color: #3d3d3d;  // Dark grey text
                 font-size: 14px;
                 margin-bottom: 15px;
             }
@@ -256,7 +354,7 @@
             .auth-password {
                 label {
                     display: block;
-                    color: #b8b8b8;
+                    color: #3d3d3d;  // Dark grey text
                     font-size: 14px;
                     margin-bottom: 8px;
                 }
@@ -264,15 +362,19 @@
                 input {
                     width: 100%;
                     padding: 10px 12px;
-                    background: rgba(0, 0, 0, 0.3);
-                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    background: rgba(107, 91, 149, 0.25);  // Darker purple tint
+                    border: 1px solid rgba(107, 91, 149, 0.4);
                     border-radius: 6px;
-                    color: #fff;
+                    color: #1a1a1a;  // Black text
                     font-size: 14px;
                     outline: none;
 
+                    &::placeholder {
+                        color: rgba(26, 26, 26, 0.5);
+                    }
+
                     &:focus {
-                        border-color: $medlever-primary;
+                        border-color: #6b5b95;
                         box-shadow: 0 0 0 2px rgba(107, 91, 149, 0.2);
                     }
 
@@ -297,21 +399,27 @@
                 transition: transform 0.2s ease;
 
                 &.btn-primary {
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    background: #6b5b95;  // Solid purple button
                     color: white;
+                    border: 2px solid #8b7eb1;
+                    font-weight: 600;
 
                     &:hover {
                         transform: scale(1.05);
+                        background: #7b6ba5;
+                        box-shadow: 0 4px 15px rgba(107, 91, 149, 0.4);
                     }
                 }
 
                 &.btn-secondary {
-                    background: rgba(255, 255, 255, 0.1);
-                    color: #b8b8b8;
-                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    background: rgba(255, 255, 255, 0.9);  // White button
+                    color: #6b5b95;  // Purple text
+                    border: 2px solid rgba(255, 255, 255, 0.7);
+                    font-weight: 600;
 
                     &:hover {
-                        background: rgba(255, 255, 255, 0.15);
+                        background: #ffffff;
+                        transform: scale(1.05);
                     }
                 }
             }
@@ -358,7 +466,7 @@
     --light-color: #f8f9fa;
     --background-dark: #1a1a1a;
     --text-light: #ffffff;
-    --text-muted: #b8b8b8;
+    --text-muted: #3a3a3a;
 }
 
 // Global styles
@@ -783,8 +891,8 @@ body {
 
 // Header - Compressed for more video focus
 .app-header {
-    background: var(--dark-color);
-    border-bottom: 2px solid var(--primary-color);
+    background: var(--primary-color); // Changed to purple
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2); // Light border
     padding: 0.5rem 1.5rem; // Reduced padding
 
     .header-content {
@@ -797,7 +905,7 @@ body {
         .logo-section {
             h1 {
                 margin: 0;
-                color: var(--primary-color);
+                color: #ffffff; // Changed to white
                 font-size: 1.2rem; // Smaller font size
                 font-weight: 600;
 
@@ -1412,7 +1520,7 @@ body {
                 }
 
                 .stat-label {
-                    color: var(--text-muted);
+                    color: #3a3a3a;
                     font-size: 0.9rem;
                 }
             }
@@ -1804,5 +1912,207 @@ body {
     .app-footer .footer-content {
         flex-direction: column;
         gap: 0.5rem;
+    }
+}
+
+/* Keyboard Help Tray */
+.keyboard-help-tray {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1000 !important;
+
+    .help-toggle-bar {
+        background: #2d2d2d !important;
+        color: #9b8ec1 !important;
+        border: 1px solid #9b8ec1 !important;
+        border-bottom: none !important;
+        padding: 6px 20px !important;
+        cursor: pointer !important;
+        font-size: 12px !important;
+        border-radius: 8px 8px 0 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        transition: all 0.2s ease !important;
+
+        &:hover {
+            background: #3d3d3d !important;
+            color: #b8a8d8 !important;
+        }
+
+        i {
+            font-size: 14px !important;
+        }
+    }
+
+    .keyboard-help-dropdown {
+        position: absolute !important;
+        bottom: 100% !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        background: rgba(45, 45, 45, 0.95) !important;
+        border: 1px solid #9b8ec1 !important;
+        border-radius: 8px !important;
+        padding: 12px 16px !important;
+        min-width: 500px !important;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5) !important;
+        animation: slideUp 0.2s ease-out !important;
+
+        .shortcuts-grid {
+            display: flex !important;
+            gap: 25px !important;
+
+            .shortcut-group {
+                flex: 1 !important;
+
+                .group-title {
+                    color: #9b8ec1 !important;
+                    font-size: 11px !important;
+                    font-weight: normal !important;
+                    text-transform: uppercase !important;
+                    letter-spacing: 0.5px !important;
+                    display: block !important;
+                    margin-bottom: 6px !important;
+                    border-bottom: 1px solid rgba(155, 142, 193, 0.3) !important;
+                    padding-bottom: 4px !important;
+                }
+
+                .shortcut {
+                    display: flex !important;
+                    align-items: center !important;
+                    margin: 3px 0 !important;
+                    font-size: 11px !important;
+                    color: #ddd !important;
+
+                    kbd {
+                        background: #1a1a1a !important;
+                        color: #9b8ec1 !important;
+                        padding: 2px 6px !important;
+                        border-radius: 3px !important;
+                        font-family: monospace !important;
+                        font-size: 10px !important;
+                        margin-right: 8px !important;
+                        min-width: 35px !important;
+                        text-align: center !important;
+                        display: inline-block !important;
+                        border: 1px solid #444 !important;
+                    }
+                }
+            }
+        }
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* Video Player Case Header */
+.case-header {
+    display: flex !important;
+    align-items: center !important;
+    padding: 12px 20px !important;
+    background: linear-gradient(135deg, #e8e9f3 0%, #d6d7e6 50%, #c8cae0 100%) !important;  // Grey with indigo hint
+    border-bottom: 1px solid #b8bad2 !important;
+    gap: 16px !important;
+
+    .patient-photo-container {
+        flex-shrink: 0 !important;
+
+        .patient-photo {
+            width: 56px !important;
+            height: 56px !important;
+            border-radius: 50% !important;
+            background: #6c757d !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border: 2px solid #ffffff !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+
+            .patient-initials {
+                color: #ffffff !important;
+                font-size: 20px !important;
+                font-weight: 600 !important;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+            }
+        }
+    }
+
+    .patient-details-container {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+
+        .patient-name {
+            color: #1a1a1a !important;
+            font-size: 18px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.5px !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+        }
+
+        .patient-metadata {
+            color: #3d3d3d !important;
+            font-size: 13px !important;
+            font-weight: 400 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+
+            .anatomy-label,
+            .shift-label {
+                color: #3d3d3d !important;
+            }
+
+            .divider {
+                color: #6c757d !important;
+            }
+        }
+    }
+
+    .case-counter {
+        padding: 6px 12px !important;
+        background: rgba(255, 255, 255, 0.5) !important;
+        border-radius: 4px !important;
+
+        .case-number {
+            color: #495057 !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+        }
+    }
+
+    .playback-status {
+        .status-indicator {
+            padding: 6px 16px !important;
+            border-radius: 20px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+
+            &.playing {
+                background: #28a745 !important;
+                color: #ffffff !important;
+                box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2) !important;
+            }
+
+            &.paused {
+                background: #ffc107 !important;
+                color: #212529 !important;
+                box-shadow: 0 2px 4px rgba(255, 193, 7, 0.2) !important;
+            }
+        }
     }
 }

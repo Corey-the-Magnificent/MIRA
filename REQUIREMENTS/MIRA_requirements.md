@@ -472,7 +472,7 @@ The system shall automatically monitor for newly completed treatment sessions an
 ### **3.9 Machine Learning and Adaptive Thresholds**
 
 #### *3.9.1 Description*
-
+N
 The system may implement machine learning capabilities to optimize triage decisions based on radiation oncologist feedback and decision patterns.
 
 #### *3.9.2 Functional Requirements*

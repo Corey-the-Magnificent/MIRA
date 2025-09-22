@@ -33,6 +33,7 @@
 
         // Component state
         vm.currentCaseIndex = 0;
+        vm.hasStarted = false;  // Track if slideshow has been started
         vm.isPlaying = false;
         vm.isPaused = false;
         vm.playbackSpeed = 1.0;
@@ -60,6 +61,7 @@
 
         // Public methods
         vm.getCurrentCase = getCurrentCase;
+        vm.startSlideshow = startSlideshow;  // New method to start slideshow
         vm.classifyCase = classifyCase;
         vm.startAnnotation = startAnnotation;
         vm.saveAnnotation = saveAnnotation;
@@ -88,10 +90,10 @@
             // Initialize keyboard event handlers
             setupKeyboardHandlers();
 
-            // Initialize first case
+            // Initialize video player but don't start playback yet
             $timeout(() => {
                 initializeVideoPlayer();
-                loadCurrentCase();
+                // Don't load or play - wait for user to click start
             }, 100);
         }
 
@@ -111,6 +113,13 @@
             angular.element(document).off('keyup.slideshow');
         }
 
+        function startSlideshow() {
+            vm.hasStarted = true;
+            loadCurrentCase();
+            vm.togglePlayback();  // Start playback
+            $log.info('SlideshowViewer: Slideshow started by user');
+        }
+
         function setupKeyboardHandlers() {
             // Handle keyup events for sustained press detection
             angular.element(document).on('keyup.slideshow', function(event) {
@@ -125,6 +134,11 @@
             });
 
             angular.element(document).on('keydown.slideshow', function(event) {
+                // Don't process keyboard events if slideshow hasn't started
+                if (!vm.hasStarted) {
+                    return;
+                }
+
                 if (vm.annotationMode && event.key !== 'Escape' &&
                     !((event.ctrlKey || event.metaKey) && event.key === 'Enter')) {
                     return; // Allow normal typing in annotation mode

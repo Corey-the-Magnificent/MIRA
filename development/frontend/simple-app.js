@@ -331,6 +331,7 @@ window.angular = angular;
         vm.errorMessage = '';
         vm.quickReviewCases = [];
         vm.completedSession = null;
+        vm.isInTaskCreationMode = false; // Track if showing task creation dialog
 
         // Session timing tracking
         vm.sessionStartTime = null;
@@ -350,6 +351,11 @@ window.angular = angular;
             return $location.path() === '/summary';
         };
 
+        vm.isShowingTaskCreation = function() {
+            // This will be true when showing the approval dialog OR when reviewing FR tasks
+            return vm.isInTaskCreationMode;
+        };
+
         vm.currentUser = {
             name: 'Dr. Smith',
             role: 'Radiation Oncologist'
@@ -363,6 +369,7 @@ window.angular = angular;
         vm.onSlideshowExit = onSlideshowExit;
         vm.returnToQueue = returnToQueue;
         vm.reloadApplication = reloadApplication;
+        vm.onTaskCreationModeChange = onTaskCreationModeChange;
         vm.getHighPriorityCases = getHighPriorityCases;
         vm.selectTask = selectTask;
         vm.resetSession = resetSession;
@@ -373,9 +380,9 @@ window.angular = angular;
         function init() {
             console.log('MainController initializing...');
 
-            // Initialize routing - set default route if none specified
-            if ($location.path() === '') {
-                $location.path('/');
+            // Initialize routing - set default route to slideshow
+            if ($location.path() === '' || $location.path() === '/') {
+                $location.path('/slideshow');
             }
 
             // App is ready immediately
@@ -395,14 +402,15 @@ window.angular = angular;
                 vm.quickReviewCases = [
                     {
                         caseId: 'CASE_001',
-                        patientId: 'TASK001',
-                        patientName: 'SHANNON FLEMING',
-                        treatmentSite: 'Brain',
-                        treatmentDate: '2025-09-14',
+                        patientId: 'DENTON_001',
+                        patientName: 'Margaret Denton',
+                        treatmentSite: 'Head & Neck',
+                        treatmentDate: '2025-09-22',
                         shiftX: 0.45,
                         shiftY: 0.35,
                         shiftZ: 0.62,
-                        videoPath: 'videos/slideshow/27.08.2025_03.50.58_REC.mp4',
+                        videoPath: 'videos/slideshow/Denton-Margaret_OLR_automation.mp4',
+                        avatarPath: 'development/frontend/examples/DENTON_headshot.png',
                         shiftVectors: [
                             { x: 45, y: 35, direction: 'right', magnitude: 0.8 }
                         ],
@@ -411,14 +419,15 @@ window.angular = angular;
                     },
                     {
                         caseId: 'CASE_002',
-                        patientId: 'TASK002',
-                        patientName: 'COREY GARDNER',
-                        treatmentSite: 'Thoracic',
-                        treatmentDate: '2025-09-14',
+                        patientId: 'LONG_002',
+                        patientName: 'Henry Long',
+                        treatmentSite: 'Tonsil',
+                        treatmentDate: '2025-09-22',
                         shiftX: 0.30,
                         shiftY: 0.70,
                         shiftZ: 0.85,
-                        videoPath: 'videos/slideshow/28.08.2025_01.27.22_REC.mp4',
+                        videoPath: 'videos/slideshow/Long-Henry_OLR_automation.mp4',
+                        avatarPath: 'development/frontend/examples/LONG_headshot.jpg',
                         shiftVectors: [
                             { x: 30, y: 70, direction: 'down', magnitude: 1.1 }
                         ],
@@ -427,15 +436,30 @@ window.angular = angular;
                     },
                     {
                         caseId: 'CASE_003',
-                        patientId: 'TASK003',
-                        patientName: 'FELIPE BOWEN',
-                        treatmentSite: 'Pelvic',
-                        treatmentDate: '2025-09-14',
+                        patientId: 'PEARLMAN_003',
+                        patientName: 'Samuel Pearlman',
+                        treatmentSite: 'Prostate',
+                        treatmentDate: '2025-09-22',
                         shiftX: 0.25,
                         shiftY: 0.15,
                         shiftZ: 0.82,
-                        videoPath: 'videos/slideshow/29.08.2025_05.17.16_REC.mp4',
+                        videoPath: 'videos/slideshow/Pearlman-Samuel_OLR_automation.mp4',
+                        avatarPath: 'development/frontend/examples/PEARLMAN_headshot.png',
                         reviewDuration: 8,
+                        priority: 'normal'
+                    },
+                    {
+                        caseId: 'CASE_004',
+                        patientId: 'PELTZ_004',
+                        patientName: 'Reginald Peltz',
+                        treatmentSite: 'Colon',
+                        treatmentDate: '2025-09-22',
+                        shiftX: 0.10,
+                        shiftY: 0.10,
+                        shiftZ: 0.10,
+                        videoPath: 'videos/slideshow/Peltz-Reginald_OLR_automation.mp4',
+                        avatarPath: 'development/frontend/examples/PELTZ_headshot.png',
+                        reviewDuration: 10,
                         priority: 'normal'
                     }
                 ];
@@ -480,6 +504,28 @@ window.angular = angular;
                         taskName: 'Review Pelvic Session',
                         patientName: 'FELIPE BOWEN',
                         captureDate: 'Apr 4, 2025',
+                        status: 'Quick Review',
+                        statusLetter: 'Q',
+                        statusClass: 'status-quick-review',
+                        taskIcon: 'fa-video',
+                        selected: false
+                    },
+                    {
+                        id: 'TASK004',
+                        taskName: 'Test HD Video Playback',
+                        patientName: 'Test_HD',
+                        captureDate: 'Sep 21, 2025',
+                        status: 'Quick Review',
+                        statusLetter: 'Q',
+                        statusClass: 'status-quick-review',
+                        taskIcon: 'fa-video',
+                        selected: false
+                    },
+                    {
+                        id: 'TASK005',
+                        taskName: 'Test 4K Video Playback',
+                        patientName: 'Test_4K',
+                        captureDate: 'Sep 21, 2025',
                         status: 'Quick Review',
                         statusLetter: 'Q',
                         statusClass: 'status-quick-review',
@@ -543,6 +589,11 @@ window.angular = angular;
 
         function onCaseAnnotation(caseData, annotation) {
             console.log('Annotation added:', annotation);
+        }
+
+        function onTaskCreationModeChange(isShowing) {
+            console.log('Task creation mode changed:', isShowing);
+            vm.isInTaskCreationMode = isShowing;
         }
 
         function onSlideshowExit(completedCases, totalCases) {
@@ -618,7 +669,7 @@ window.angular = angular;
         }
 
         function resetSession() {
-            console.log('Resetting session - clearing all classifications');
+            console.log('Resetting session and starting new slideshow');
 
             // Reset all patient tasks to Quick Review status
             vm.patientTasks.forEach(function(task) {
@@ -633,10 +684,11 @@ window.angular = angular;
             vm.sessionClassifications = {};
             vm.sessionStartTime = null;
 
-            // Navigate back to homepage
-            $location.path('/');
+            // Navigate directly to slideshow instead of homepage
+            // The slideshow will show the play button since it's a fresh start
+            $location.path('/slideshow');
 
-            console.log('Session reset complete - all tasks set to Quick Review');
+            console.log('Session reset - navigating to slideshow with play button');
         }
 
         function reloadApplication() {
@@ -672,8 +724,21 @@ window.angular = angular;
     app.component('slideshowViewer', {
         template: `
             <div class="slideshow-viewer-wrapper">
+                <!-- Initial Play Button Overlay -->
+                <div class="slideshow-initial-overlay" ng-if="!$ctrl.hasStarted">
+                    <div class="play-button-container">
+                        <button class="play-button-large" ng-click="$ctrl.startSlideshow()">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="play-instructions">
+                            <p>Click to Start Slideshow Review</p>
+                            <small>Use keyboard controls during playback</small>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Patient Task List (Left Sidebar) -->
-                <div class="patient-tasklist">
+                <div class="patient-tasklist" ng-show="$ctrl.hasStarted">
                     <div class="tasklist-header">
                         <div class="header-left">
                             <i class="fas fa-user"></i>
@@ -721,7 +786,7 @@ window.angular = angular;
                 </div>
 
                 <!-- Main Viewer Area -->
-                <div class="slideshow-viewer">
+                <div class="slideshow-viewer" ng-show="$ctrl.hasStarted">
                     <!-- Countdown Timer -->
                     <countdown-timer
                         duration="3"
@@ -874,23 +939,38 @@ window.angular = angular;
                     </div>
 
                     <div class="case-header">
-                    <div class="case-info">
-                        <h3>(Case {{$ctrl.currentCaseIndex + 1}} of {{$ctrl.cases.length}})</h3>
-                        <div class="patient-info" ng-if="$ctrl.getCurrentCase()">
-                            <span class="patient-details">{{$ctrl.getCurrentCase().patientName}} ({{$ctrl.getCurrentCase().treatmentSite}})    Shift: ({{$ctrl.getCurrentCase().shiftX | number:2}}, {{$ctrl.getCurrentCase().shiftY | number:2}}, {{$ctrl.getCurrentCase().shiftZ | number:2}})</span>
+                        <div class="patient-photo-container">
+                            <div class="patient-photo">
+                                <img ng-if="$ctrl.getCurrentCase().avatarPath"
+                                     ng-src="{{$ctrl.getCurrentCase().avatarPath}}"
+                                     alt="{{$ctrl.getCurrentCase().patientName}}"
+                                     style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                <span ng-if="!$ctrl.getCurrentCase().avatarPath" class="patient-initials">{{$ctrl.getPatientInitials()}}</span>
+                            </div>
+                        </div>
+                        <div class="patient-details-container">
+                            <div class="patient-name">{{$ctrl.getCurrentCase().patientName | uppercase}}</div>
+                            <div class="patient-metadata">
+                                <span class="anatomy-label">Anatomy: {{$ctrl.getCurrentCase().treatmentSite}}</span>
+                                <span class="divider">|</span>
+                                <span class="shift-label">Shift: ({{$ctrl.getCurrentCase().shiftX | number:2}}, {{$ctrl.getCurrentCase().shiftY | number:2}}, {{$ctrl.getCurrentCase().shiftZ | number:2}})</span>
+                            </div>
+                        </div>
+                        <div class="case-counter">
+                            <span class="case-number" ng-if="!$ctrl.isInFRTaskMode">Case {{$ctrl.currentCaseIndex + 1}} of {{$ctrl.cases.length}}</span>
+                            <span class="case-number" ng-if="$ctrl.isInFRTaskMode">Task {{$ctrl.currentFRTaskIndex + 1}} of {{$ctrl.totalFRTasks}}</span>
+                        </div>
+                        <div class="playback-status">
+                            <div class="status-indicator" ng-class="{'playing': $ctrl.isPlaying, 'paused': !$ctrl.isPlaying}">
+                                <span ng-if="$ctrl.isPlaying">Speed: {{$ctrl.playbackSpeed | number:1}}x</span>
+                                <span ng-if="!$ctrl.isPlaying">Paused</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="controls-info">
-                        <div class="status-indicator" ng-class="{'playing': $ctrl.isPlaying, 'paused': !$ctrl.isPlaying}">
-                            <span ng-if="$ctrl.isPlaying">Speed: {{$ctrl.playbackSpeed | number:1}}x</span>
-                            <span ng-if="!$ctrl.isPlaying">Paused</span>
-                        </div>
-                    </div>
-                </div>
 
                 <div class="video-container">
-                    <video id="slideshow-video" class="video-js vjs-default-skin"
-                           data-setup="{}" preload="auto" width="800" height="600">
+                    <video id="slideshow-video" class="video-js vjs-default-skin vjs-16-9"
+                           data-setup="{}" preload="auto">
                         <p class="vjs-no-js">
                             To view this video please enable JavaScript.
                         </p>
@@ -1019,34 +1099,32 @@ window.angular = angular;
                     </div>
                 </div>
 
-                <!-- Keyboard Help - Hidden behind info button -->
-                <button class="help-toggle-btn" ng-click="$ctrl.showKeyboardHelp = !$ctrl.showKeyboardHelp" title="Show/Hide Keyboard Help">
-                    <i class="fas fa-info-circle"></i>
-                </button>
+                <!-- Keyboard Help Tray -->
+                <div class="keyboard-help-tray">
+                    <button class="help-toggle-bar" ng-click="$ctrl.showKeyboardHelp = !$ctrl.showKeyboardHelp" title="Show/Hide Keyboard Shortcuts">
+                        <i class="fas fa-info-circle"></i> Keyboard Shortcuts
+                    </button>
 
-                <div class="keyboard-help" ng-show="$ctrl.showKeyboardHelp">
-                    <div class="help-section">
-                        <h5>Playback</h5>
-                        <ul>
-                            <li><kbd>Space</kbd> Pause/Resume</li>
-                            <li><kbd>→</kbd> Speed Up / Next Second</li>
-                            <li><kbd>←</kbd> Slow Down / Prev Second</li>
-                            <li><kbd>←←←</kbd> Reverse to Start</li>
-                        </ul>
-                    </div>
-                    <div class="help-section">
-                        <h5>Classification</h5>
-                        <ul>
-                            <li><kbd>↑</kbd> Acceptable</li>
-                            <li><kbd>↓</kbd> Full Review</li>
-                        </ul>
-                    </div>
-                    <div class="help-section">
-                        <h5>Other</h5>
-                        <ul>
-                            <li><kbd>Any Key</kbd> Annotate</li>
-                            <li><kbd>Esc</kbd> Navigation</li>
-                        </ul>
+                    <div class="keyboard-help-dropdown" ng-show="$ctrl.showKeyboardHelp">
+                        <div class="shortcuts-grid">
+                            <div class="shortcut-group">
+                                <span class="group-title">Playback:</span>
+                                <div class="shortcut"><kbd>Space</kbd> Pause/Resume</div>
+                                <div class="shortcut"><kbd>→</kbd> Speed Up</div>
+                                <div class="shortcut"><kbd>←</kbd> Slow Down</div>
+                                <div class="shortcut"><kbd>←←←</kbd> Restart</div>
+                            </div>
+                            <div class="shortcut-group">
+                                <span class="group-title">Classification:</span>
+                                <div class="shortcut"><kbd>↑</kbd> Acceptable</div>
+                                <div class="shortcut"><kbd>↓</kbd> Full Review</div>
+                            </div>
+                            <div class="shortcut-group">
+                                <span class="group-title">Other:</span>
+                                <div class="shortcut"><kbd>A-Z</kbd> Annotate</div>
+                                <div class="shortcut"><kbd>Esc</kbd> Navigation</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 </div> <!-- End slideshow-viewer -->
@@ -1057,13 +1135,15 @@ window.angular = angular;
             cases: '<',
             onClassification: '&',
             onAnnotation: '&',
-            onExit: '&'
+            onExit: '&',
+            onTaskCreationChange: '&'
         },
         controller: ['$scope', '$timeout', function($scope, $timeout) {
             var vm = this;
 
             vm.currentCaseIndex = 0;
             vm.player = null;
+            vm.hasStarted = false; // Track if slideshow has been started by user
             vm.isPlaying = false;
             vm.playbackSpeed = 1.0;
             vm.showAnnotation = false;
@@ -1096,6 +1176,7 @@ window.angular = angular;
             vm.showFRTasksCompleted = false; // Show FR tasks completion screen
             vm.frTasksCreatedCount = 0; // Number of FR tasks created
             vm.hasApprovedCases = false; // Track if approval has been done
+            vm.isInFRTaskMode = false; // Track if we're reviewing FR tasks
 
             // Patient tasks data for sidebar
             vm.patientTasks = [];
@@ -1104,6 +1185,34 @@ window.angular = angular;
                 console.log('=== SlideshowViewer $onInit called ===');
                 console.log('Cases available:', vm.cases);
 
+                // Set up keyboard handlers and load annotations even if cases aren't ready yet
+                setupKeyboardHandlers();
+                loadPersistedAnnotations(); // Load saved annotations
+
+                if (!vm.cases || vm.cases.length === 0) {
+                    console.log('No cases available yet, will wait for data to load...');
+                    return;
+                }
+
+                initializeCases();
+            };
+
+            // Handle changes to input bindings (e.g., when cases are loaded)
+            vm.$onChanges = function(changes) {
+                console.log('=== SlideshowViewer $onChanges called ===', changes);
+
+                if (changes.cases && changes.cases.currentValue && changes.cases.currentValue.length > 0) {
+                    console.log('Cases updated:', changes.cases.currentValue.length, 'cases');
+
+                    // Initialize cases if not already done
+                    if (!vm.sortedCases || vm.sortedCases.length === 0) {
+                        vm.cases = changes.cases.currentValue;
+                        initializeCases();
+                    }
+                }
+            };
+
+            function initializeCases() {
                 if (!vm.cases || vm.cases.length === 0) {
                     console.error('No cases available for slideshow');
                     return;
@@ -1115,16 +1224,11 @@ window.angular = angular;
                 });
 
                 console.log('Slideshow component initializing with', vm.sortedCases.length, 'cases...');
+                console.log('Waiting for user to press play button before starting...');
 
-                $timeout(function() {
-                    console.log('Timeout callback executing - initializing components...');
-                    initializeVideoPlayer();
-                    loadCurrentCase();
-                    setupKeyboardHandlers();
-                    loadPersistedAnnotations(); // Load saved annotations instead of test data
-                    initializePatientTasks(); // Initialize patient tasks for sidebar
-                }, 100);
-            };
+                // Don't initialize video or start anything until play button is clicked
+                initializePatientTasks(); // Initialize patient tasks for sidebar
+            }
 
             vm.$onDestroy = function() {
                 if (vm.player) {
@@ -1139,8 +1243,57 @@ window.angular = angular;
                 }
             };
 
+            vm.startSlideshow = function() {
+                console.log('=== Starting slideshow - Play button clicked ===');
+                vm.hasStarted = true;
+
+                // Use $timeout to ensure Angular has updated the DOM and made elements visible
+                $timeout(function() {
+                    // DOM should be updated now, elements should be visible
+                    console.log('DOM updated, checking for video element...');
+
+                    // Angular is already in a digest cycle from the $timeout, so we don't need to force another one
+                    console.log('Preparing to initialize video player...');
+
+                    // Additional timeout to ensure the video element is fully rendered
+                    $timeout(function() {
+                        console.log('Initializing video player...');
+                        initializeVideoPlayer();
+
+                        // Give the player time to initialize before loading the case
+                        $timeout(function() {
+                            if (vm.player) {
+                                console.log('Player ready, loading first case...');
+                                loadCurrentCase();
+                            } else {
+                                console.error('Player failed to initialize, retrying...');
+                                // Retry initialization
+                                initializeVideoPlayer();
+                                $timeout(function() {
+                                    loadCurrentCase();
+                                }, 500);
+                            }
+                        }, 300);
+                    }, 200);
+                }, 100);
+            };
+
             vm.getCurrentCase = function() {
                 return vm.sortedCases && vm.sortedCases[vm.currentCaseIndex];
+            };
+
+            vm.getPatientInitials = function() {
+                var currentCase = vm.getCurrentCase();
+                if (!currentCase || !currentCase.patientName) return '';
+
+                var names = currentCase.patientName.split(' ');
+                if (names.length === 0) return '';
+
+                var initials = names[0].charAt(0);
+                if (names.length > 1) {
+                    initials += names[names.length - 1].charAt(0);
+                }
+                return initials.toUpperCase();
             };
 
             vm.formatTime = function(seconds) {
@@ -1268,11 +1421,23 @@ window.angular = angular;
 
             function initializeVideoPlayer() {
                 console.log('=== Initializing Video Player ===');
+
+                // Try multiple selectors to find the video element
                 var videoElement = document.getElementById('slideshow-video');
+                if (!videoElement) {
+                    videoElement = document.querySelector('video#slideshow-video');
+                }
+                if (!videoElement) {
+                    videoElement = document.querySelector('.slideshow-viewer video');
+                }
+
                 console.log('Video element found:', videoElement);
+                console.log('Video element display style:', videoElement ? getComputedStyle(videoElement).display : 'N/A');
+                console.log('Video element parent visible:', videoElement ? videoElement.offsetParent !== null : 'N/A');
 
                 if (!videoElement) {
-                    console.error('Video element not found! Available elements:', document.querySelectorAll('video'));
+                    console.error('Video element not found! Available video elements:', document.querySelectorAll('video'));
+                    console.error('All elements with slideshow in ID:', document.querySelectorAll('[id*="slideshow"]'));
                     return;
                 }
 
@@ -1282,8 +1447,10 @@ window.angular = angular;
                     autoplay: false,
                     loop: false, // Changed to false - we'll handle loop manually
                     playbackRates: [0.5, 1, 1.5, 2, 3, 4],
-                    responsive: true,
-                    fluid: true,
+                    responsive: false, // Fixed size, not responsive
+                    fluid: false, // Not fluid - fixed dimensions
+                    width: 960,  // Fixed width
+                    height: 540, // Fixed height (16:9 ratio)
                     preload: 'metadata',
                     errorDisplay: false,
                     muted: true,
@@ -1692,6 +1859,11 @@ window.angular = angular;
                 vm.showApprovalDialog = true;
                 vm.password = '';
 
+                // Notify parent controller about task creation mode
+                if (vm.onTaskCreationChange) {
+                    vm.onTaskCreationChange({ isShowing: true });
+                }
+
                 // The auto-focus directive will handle focus
                 // Just make sure Angular has time to render the dialog
                 $scope.$applyAsync();
@@ -1737,6 +1909,11 @@ window.angular = angular;
                     vm.showApprovalDialog = false;
                     vm.password = '';
 
+                    // Notify parent controller about task creation mode
+                    if (vm.onTaskCreationChange) {
+                        vm.onTaskCreationChange({ isShowing: false });
+                    }
+
                     // Show celebration screen again after approval completes (REQ-290.1)
                     vm.showCompletionSummary = true;
 
@@ -1757,6 +1934,11 @@ window.angular = angular;
                 console.log('Cancelling approval');
                 vm.showApprovalDialog = false;
                 vm.password = '';
+
+                // Notify parent controller about task creation mode
+                if (vm.onTaskCreationChange) {
+                    vm.onTaskCreationChange({ isShowing: false });
+                }
             };
 
             vm.returnToQueue = function() {
@@ -1770,10 +1952,102 @@ window.angular = angular;
             };
 
             vm.restartDemo = function() {
-                console.log('Restarting demo - returning to home');
+                console.log('Restarting slideshow - resetting everything to initial state');
 
-                // Navigate back to home
-                window.location.href = '/#!/';
+                // Reset slideshow state
+                vm.hasStarted = false;  // This will show the play button overlay again
+                vm.currentCaseIndex = 0;  // Reset to first case
+                vm.isPlaying = false;
+                vm.isPaused = false;
+                vm.showCompletionSummary = false;
+                vm.showFRTasksCompleted = false;
+                vm.hasApprovedCases = false;
+                vm.approvedCases = [];
+                vm.isInFRTaskMode = false;
+
+                // Clear any classifications from previous run
+                if (vm.sortedCases) {
+                    vm.sortedCases.forEach(function(c) {
+                        delete c.classification;
+                        delete c.classifiedAt;
+                        delete c.reviewDuration;
+                    });
+                }
+
+                // Re-sort cases by shift magnitude (highest first) to ensure proper order
+                if (vm.cases) {
+                    vm.sortedCases = vm.cases.sort(function(a, b) {
+                        return b.shiftMagnitude - a.shiftMagnitude;
+                    });
+                    console.log('Cases re-sorted by shift magnitude, total:', vm.sortedCases.length);
+                }
+
+                // Dispose of existing video player if it exists
+                if (vm.player) {
+                    console.log('Disposing existing video player');
+
+                    // Dispose the player (this removes the video element)
+                    try {
+                        vm.player.dispose();
+                    } catch (e) {
+                        console.error('Error disposing player:', e);
+                    }
+                    vm.player = null;
+
+                    // Wait a bit then recreate the video element for next initialization
+                    $timeout(function() {
+                        var container = document.querySelector('.slideshow-viewer .video-container');
+                        if (!container) {
+                            console.error('Video container not found!');
+                            return;
+                        }
+
+                        // Check if video element already exists (shouldn't but just in case)
+                        var existingVideo = document.getElementById('slideshow-video');
+                        if (existingVideo) {
+                            existingVideo.remove();
+                        }
+
+                        console.log('Recreating video element for next session');
+                        var newVideo = document.createElement('video');
+                        newVideo.id = 'slideshow-video';
+                        newVideo.className = 'video-js vjs-default-skin vjs-16-9';
+                        newVideo.setAttribute('data-setup', '{}');
+                        newVideo.setAttribute('preload', 'auto');
+                        // Removed fixed width/height attributes
+                        newVideo.innerHTML = '<p class="vjs-no-js">To view this video please enable JavaScript.</p>';
+                        container.appendChild(newVideo);
+                        console.log('Video element recreated successfully');
+                    }, 100);
+                }
+
+                // Clear any existing annotations
+                vm.annotations = [];
+                vm.videoAnnotations = {};
+
+                // Reset patient tasks to initial state (all Quick Review)
+                initializePatientTasks();
+                console.log('Patient tasks reset - all set to Quick Review status');
+
+                // Reset any other session-related variables
+                vm.sessionStartTime = null;
+                vm.countdownActive = false;
+                vm.pendingVideoCase = null;
+                vm.countdownTimer = null;  // Reset countdown timer reference
+                vm.autoClassificationTimer = null;  // Reset auto-classification timer
+
+                console.log('Slideshow completely reset - play button should now be visible');
+                console.log('Patient tasks available:', vm.patientTasks ? vm.patientTasks.length : 0);
+                console.log('Cases available:', vm.sortedCases ? vm.sortedCases.length : 0);
+
+                // Use $timeout to ensure Angular updates the view
+                $timeout(function() {
+                    console.log('Ready for new slideshow session');
+                    // Verify the reset
+                    if (vm.patientTasks && vm.patientTasks.length > 0) {
+                        console.log('Patient tasks successfully reset, first task status:', vm.patientTasks[0].status);
+                    }
+                }, 100);
             };
 
             // Create Full Review Tasks - plays FR videos for each patient
@@ -1797,6 +2071,12 @@ window.angular = angular;
                 vm.frTasksToCreate = frCases;
                 vm.currentFRTaskIndex = 0;
                 vm.totalFRTasks = frCases.length;
+                vm.isInFRTaskMode = true; // We're now in FR task mode
+
+                // Notify parent controller about task creation mode
+                if (vm.onTaskCreationChange) {
+                    vm.onTaskCreationChange({ isShowing: true });
+                }
 
                 // Start playing FR task creation videos
                 playNextFRTaskVideo();
@@ -1844,6 +2124,12 @@ window.angular = angular;
                 // Show special completion screen
                 vm.showFRTasksCompleted = true;
                 vm.frTasksCreatedCount = vm.totalFRTasks;
+                vm.isInFRTaskMode = false; // No longer in FR task mode
+
+                // Notify parent controller that task creation mode is done
+                if (vm.onTaskCreationChange) {
+                    vm.onTaskCreationChange({ isShowing: false });
+                }
 
                 // Hide video player
                 if (vm.player) {
@@ -1908,6 +2194,12 @@ window.angular = angular;
 
                 // Named function for keydown handler
                 function handleKeyDown(event) {
+                    // Don't process keyboard events if slideshow hasn't started
+                    if (!vm.hasStarted) {
+                        console.log('Keyboard event ignored - slideshow not started yet');
+                        return;
+                    }
+
                     console.log('Keydown event:', event.key, event.code, 'annotationMode:', vm.annotationMode, 'countdownActive:', vm.countdownActive);
 
                     // If countdown is active, any key should skip it and start video
@@ -2642,6 +2934,7 @@ window.angular = angular;
              * Initialize patient tasks data for the sidebar
              */
             function initializePatientTasks() {
+                // Always reset all tasks to Quick Review status
                 vm.patientTasks = [
                     {
                         id: 'PAT001',
@@ -2649,6 +2942,7 @@ window.angular = angular;
                         patientName: 'SHANNON FLEMING',
                         captureDate: 'Dec 16, 2022',
                         status: 'Quick Review',
+                        statusLetter: 'QR',
                         statusClass: 'status-quick-review',
                         taskIcon: 'fa-video'
                     },
@@ -2657,8 +2951,9 @@ window.angular = angular;
                         taskName: 'Review Thoracic Session',
                         patientName: 'COREY GARDNER',
                         captureDate: 'Mar 11, 2025',
-                        status: 'Acceptable',
-                        statusClass: 'status-acceptable',
+                        status: 'Quick Review',
+                        statusLetter: 'QR',
+                        statusClass: 'status-quick-review',
                         taskIcon: 'fa-video'
                     },
                     {
@@ -2666,8 +2961,9 @@ window.angular = angular;
                         taskName: 'Review OTV Session',
                         patientName: 'COREY GARDNER',
                         captureDate: 'Apr 4, 2025',
-                        status: 'Full Review',
-                        statusClass: 'status-full-review',
+                        status: 'Quick Review',
+                        statusLetter: 'QR',
+                        statusClass: 'status-quick-review',
                         taskIcon: 'fa-video'
                     },
                     {
@@ -2676,6 +2972,7 @@ window.angular = angular;
                         patientName: 'FELIPE BOWEN',
                         captureDate: 'Apr 22, 2025',
                         status: 'Quick Review',
+                        statusLetter: 'QR',
                         statusClass: 'status-quick-review',
                         taskIcon: 'fa-video'
                     },

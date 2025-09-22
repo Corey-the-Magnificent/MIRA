@@ -38,7 +38,7 @@
             <header class="app-header">
                 <div class="header-content">
                     <div class="logo-section">
-                        <h1><i class="fas fa-radiation-alt"></i> Quick Review - Image Review Triage Agent</h1>
+                        <h1><i class="fas fa-radiation-alt"></i> Quick Review - <span ng-if="!main.isShowingTaskCreation()">Image Review Triage Agent</span><span ng-if="main.isShowingTaskCreation()">Task Setting Agent</span></h1>
                     </div>
 
                     <div class="user-info">
@@ -124,7 +124,8 @@
                          cases="main.quickReviewCases"
                          on-classification="main.onCaseClassification(case, classification, index)"
                          on-annotation="main.onCaseAnnotation(case, annotation)"
-                         on-exit="main.onSlideshowExit(completedCases, totalCases)">
+                         on-exit="main.onSlideshowExit(completedCases, totalCases)"
+                         on-task-creation-change="main.onTaskCreationModeChange(isShowing)">
         </slideshow-viewer>
 
         <!-- Summary Page -->
